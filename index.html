@@ -6,6 +6,9 @@
 <title>Metamers</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <style>
+/* Invisible Hands mark beside the red button */
+.guard{position:relative}
+.guard .ih-go{position:absolute; right:-6px; top:-6px}
 /* Layout: the page is a psychophysics display at mean-luminance gray; the generated paper is a full article sheet presented on it, with contents and the corpus dissection beside it. */
 :root{
   --screen:#a5a8ad;
@@ -416,6 +419,7 @@ footer a{color:inherit}
   <footer>Source titles from the <a href="https://sites.bu.edu/vision/publications/" target="_blank" rel="noopener">Ling Lab publications page</a>. Every paper here is fictional; references are real.</footer>
 </div>
 
+<script src="invisible-hands.js"></script>
 <script id="engine">
 (function(){
 "use strict";
@@ -2963,6 +2967,7 @@ const STATIONS = [
 ];
 let worksBuilt = false, worksOpen = false;
 const KNOBS = {};
+let ihRecenter = () => {};
 function knobTick(){
   if (!soundOn) return;
   try { AC = AC || new (window.AudioContext || window.webkitAudioContext)(); const t = AC.currentTime, o = AC.createOscillator(), g = AC.createGain();
@@ -3038,7 +3043,7 @@ function buildWorks(){
       const box = document.createElement("div"); box.className = "knobbox";
       const cap = document.createElement("div"); cap.className = "kval"; k.kval = cap;
       k.sel = makeKnob({labels:opts.map(o => o[1]), value:0, aria:st.name, onPaint:txt => { cap.innerHTML = `<span>${st.knob || "Select"}</span>${esc(txt)}`; },
-        onCommit:v => { OVR[st.key] = parseVal(st, k.values[v]); sw.setAttribute("aria-checked", "true"); resynth(st.id); }});
+        onCommit:v => { OVR[st.key] = parseVal(st, k.values[v]); sw.setAttribute("aria-checked", "true"); ihRecenter(st.id); resynth(st.id); }});
       box.append(k.sel.el);
       const swBox = document.createElement("div"); swBox.className = "knobbox"; swBox.append(sw);
       row.append(swBox, box);
@@ -3048,7 +3053,7 @@ function buildWorks(){
       const cap = document.createElement("div"); cap.className = "kname";
       k.rng = makeKnob({small:true, min:st.range.min, max:st.range.max, step:st.range.step, value:OVR[st.range.key], reset:1, aria:st.name + " " + st.range.label, fmt:st.range.fmt,
         onPaint:txt => { cap.innerHTML = `${st.range.label}<b>${txt}</b>`; },
-        onCommit:v => { OVR[st.range.key] = +(+v).toFixed(2); resynth(st.id); }});
+        onCommit:v => { OVR[st.range.key] = +(+v).toFixed(2); ihRecenter(st.range.key); resynth(st.id); }});
       box.append(k.rng.el, cap); row.append(box);
     }
     if (k.kval) row.append(k.kval);
@@ -3203,6 +3208,63 @@ new MutationObserver(drawGabor).observe(document.documentElement, {attributes:tr
 /* ---------- First paper ---------- */
 const first = build(20041984, eraValue());
 render(first, false); addHistory(first);
+
+/* ---------- Invisible Hands: other apps can turn the machine's knobs ---------- */
+// linglab.org/invisiblehands: every station knob, the two range knobs, the era selector, the switches and the red button are
+// movable from another app (or MEGA·CV, or the IH console); the paper's statistics are published as modulation sources.
+(function(){
+  if (!window.InvisibleHands) return;
+  buildWorks();
+  const pick = (v, n) => Math.min(n - 1, Math.max(0, Math.floor(v * n))), unpick = (i, n) => (i + 0.5) / n;
+  const expo = (v, lo, hi) => lo * Math.pow(hi / lo, v), unexpo = (x, lo, hi) => Math.log(x / lo) / Math.log(hi / lo);
+  const clamp01 = v => Math.min(1, Math.max(0, +v || 0));
+  // remote moves arrive many times a second; re-synthesize at most about three times a second
+  let timer = 0, lastAt = 0, pending = "hopper";
+  const later = id => { pending = id; if (timer) return;
+    timer = setTimeout(function run(){ if (busy){ timer = setTimeout(run, 200); return; } timer = 0; lastAt = performance.now(); resynth(pending); }, Math.max(40, 340 - (performance.now() - lastAt))); };
+  const edge = {}, rising = (id, v) => { const up = v > 0.5 && !(edge[id] > 0.5); edge[id] = v; return up; };
+  const params = [];
+  STATIONS.filter(st => st.key).forEach(st => {
+    const k = KNOBS[st.id], n = k.values.length;
+    params.push({id:st.id, label:st.name, get:() => unpick(k.sel.get(), n),
+      set:v => { const i = pick(clamp01(v), n), val = parseVal(st, k.values[i]); if (OVR[st.key] === val) return; k.sel.set(i); OVR[st.key] = val; k.sw.setAttribute("aria-checked", "true"); later(st.id); }});
+    if (st.range){ const R = st.range, lg = R.key === "noise";
+      params.push({id:R.key, label:R.label, get:() => clamp01(lg ? unexpo(OVR[R.key], R.min, R.max) : (OVR[R.key] - R.min)/(R.max - R.min)),
+        set:v => { v = clamp01(v); let x = lg ? expo(v, R.min, R.max) : R.min + v*(R.max - R.min); x = +(Math.round(x/R.step)*R.step).toFixed(2); if (x === OVR[R.key]) return; OVR[R.key] = x; k.rng.set(x); later(st.id); }});
+    }
+  });
+  const ERAS = ["a", "g", "p", "i"], eraEl = e => document.querySelector(`input[name="era"][value="${e}"]`);
+  params.push({id:"era", label:"Era", get:() => unpick(ERAS.indexOf(eraValue()), ERAS.length),
+    set:v => { const e = ERAS[pick(clamp01(v), ERAS.length)]; if (e === eraValue()) return; eraEl(e).checked = true; later("hopper"); }});
+  params.push({id:"hold", label:"Hold this draw", kind:"toggle", get:() => $("holdSw").getAttribute("aria-checked") === "true" ? 1 : 0,
+    set:v => $("holdSw").setAttribute("aria-checked", String(v > 0.5))});
+  params.push({id:"open", label:"Machine housing open", kind:"toggle", get:() => worksOpen ? 1 : 0, set:v => { if ((v > 0.5) !== worksOpen) setWorks(v > 0.5); }});
+  params.push({id:"allAuto", label:"All auto (unlock every station)", kind:"trig", get:() => 0, set:v => { if (rising("allAuto", v)) $("unlockAll").click(); }});
+  params.push({id:"go", label:"Generate paper", kind:"trig", get:() => 0, set:v => { if (rising("go", v)) fresh(); }});
+  const C = () => current && current.ctx;
+  const hands = InvisibleHands.create({app:"metamers", name:"METAMERS", params, outs:[
+    {id:"running", label:"Machine running", get:() => busy ? 1 : 0},
+    {id:"progress", label:"Press progress", get:() => busy ? clamp01(parseFloat($("meter").style.width)/100) : 0},
+    {id:"effect", label:"Effect size |dz|", get:() => C() ? clamp01(Math.abs(C().sim.ks.dz)/4) : 0},
+    {id:"significance", label:"Significance (−log p)", get:() => C() ? clamp01(-Math.log10(Math.max(1e-12, C().sim.ks.p))/6) : 0},
+    {id:"observers", label:"Observers", get:() => C() ? clamp01(C().n/96) : 0},
+    {id:"year", label:"Publication year", get:() => current ? clamp01((current.year - 2004)/23) : 0},
+    {id:"figures", label:"Figure count", get:() => current ? clamp01(current.figs.length/8) : 0}
+  ]});
+  ihRecenter = id => hands.recenter(id);
+  // the mark on every exposed control
+  STATIONS.filter(st => st.key).forEach(st => {
+    const kb0 = KNOBS[st.id].sel.el.parentNode; if (kb0) kb0.append(hands.tag(st.id));
+    if (st.range){ const kb = KNOBS[st.id].rng.el.parentNode; if (kb) kb.append(hands.tag(st.range.key)); }
+  });
+  const eraBox = eraEl("a") && eraEl("a").parentNode; if (eraBox) eraBox.append(hands.tag("era"));
+  $("holdSw").after(hands.tag("hold"));
+  $("unlockAll").after(hands.tag("allAuto"));
+  $("nutsBtn").after(hands.tag("open"), hands.badge());
+  const gt = hands.tag("go"); gt.classList.add("ih-go"); document.querySelector(".guard").append(gt);
+  window.addEventListener("click", e => { if (e.target.closest && e.target.closest("input[name=era]")) hands.recenter("era"); });
+  $("holdSw").addEventListener("click", () => hands.recenter("hold"));
+})();
 })();
 </script>
 

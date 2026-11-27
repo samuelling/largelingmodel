@@ -70,3 +70,12 @@ Lock any station to hold that part fixed across presses. With "Hold this draw" o
 Open `index.html` directly, or enable GitHub Pages (Settings → Pages → Deploy from branch → `main` / root).
 
 All generated papers are fictional.
+
+## Invisible Hands
+
+The machine speaks [Invisible Hands](https://linglab.org/invisiblehands/). Open **Hands** (beside TWEAK THE MACHINE) to start or join a room, and other apps, MEGA·CV or the IH console can turn its knobs.
+
+- **Controls (16):** the nine station knobs (Title press, Modulator valve, Feature tuner, Region selector, Mechanism gearbox, Effect dial, Observer vat, Method rig, Journal chute, each sweeping its list of options), Effect size (×0–3), Noise (×0.25–4, logarithmic), Era, Hold this draw (toggle), Machine housing open (toggle), All auto (trigger) and Generate paper (trigger).
+- **Outputs (7):** Machine running (a gate while the button is pressed), Press progress, Effect size |dz|, Significance (−log p), Observers, Publication year and Figure count, all 0–1.
+
+Remote moves re-synthesize the paper at most about three times a second. With Hold this draw on, an LFO on a station morphs one paper; with it off, every move draws a new one. Each exposed control carries the Invisible Hands mark.
