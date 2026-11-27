@@ -543,7 +543,7 @@ const T = [
  {src:49, eras:"g", fig:"crf", effects:["null","additive"], make:c=>`When ${c.mod.np} impairs ${c.r.pick(["perception","contrast sensitivity","orientation discrimination","the perception of "+c.feature])}`},
  {src:48, eras:"g", fig:"crf", effects:["contrastGain","responseGain"], make:c=>`${cap(c.mod.np)} does alter ${c.r.pick(V.percept)}: A reply to Reviewer 2 (${c.year-1})`},
  {src:9, eras:"i", fig:"tuning", make:c=>`How does ${c.mech} spread across ${c.r.pick(V.space)}?`},
- {src:5, eras:"i", fig:"tuning", make:c=>`${cap(c.feature)} tuning follows ${c.r.pick(V.principle)} in the human visual cortex`},
+ {src:5, eras:"i", fig:"tuning", setup:c=>{c.si=true; c.princ=c.r.pick(V.principle); if (c.r.f() < 0.75 && !OVR.feature) c.feature = "spatial frequency"}, make:c=>`${cap(c.feature)} tuning follows ${c.princ} in the human visual cortex`},
  {src:21, eras:"i", fig:"tuning", make:c=>`The specificity of ${c.mech} within ${c.area}`},
  {src:44, eras:"p", fig:"tuning", make:c=>`Dissociation of neural mechanisms underlying ${c.feature} processing in humans`},
  {src:20, eras:"i", fig:"tuning", make:c=>`Normalizing population ${c.r.pick(["receptive fields","spatial frequency tuning","contrast responses","numerosity maps","attentional fields"])}`},
@@ -554,11 +554,12 @@ const T = [
  {src:15, eras:"i", fig:"crf", effects:["responseGain"], make:c=>`${cap(c.mod.np)} multiplicatively scales the fMRI-BOLD contrast-response function`},
  {src:7, eras:"i", fig:"crf", setup:c=>{c.mod=c.r.pick([M.cognitive,M.emotional,M.pupil,M.caffeine])}, make:c=>`Heterogeneous effects of ${c.mod.np} on the contrast response in ${c.area}`},
  {src:10, eras:"i", fig:"crf", setup:c=>{c.mod=c.r.pick([M.cognitive,M.emotional,M.pupil])}, make:c=>`The effects of ${c.mod.np} on ${c.r.pick(["pupil size","the contrast response","visuocortical gain","contrast perception"])} depend on ${c.r.pick(V.factor)}`},
- {src:1, eras:"i", fig:"crf", make:c=>`Model-based estimation of ${c.r.pick(V.popThing)} in ${c.area}`},
+ {src:1, eras:"i", fig:"crf", setup:c=>{c.pthing=c.r.wpick(V.popThing.map((x, i) => [x, i === 0 ? 5 : 1])); c.mbm=true; c.pcrf=/contrast response/.test(c.pthing)}, make:c=>`Model-based estimation of ${c.pthing} in ${c.area}`},
+ {src:2, eras:"pi", fig:"crf", tribute:true, setup:c=>{c.hon=c.r.pick(HONOREES.filter(x => x.born < c.year))}, make:c=>`On ${c.hon.name}`},
  {src:8, eras:"i", fig:"tuning", make:c=>`Dynamic estimation of ${c.r.pick(V.popThing)} from visual cortical activity`},
- {src:3, eras:"i", fig:"crf", effects:["invert"], setup:c=>{c.sleep=c.r.pick(V.sleep); c.mod={k:"sleep", np:"sleep", adj:"sleep-related", conds:[c.sleep,"Wake"]}}, make:c=>`Cortex-specific inversion of ${c.r.pick(V.resp)} during ${c.sleep}`},
+ {src:3, eras:"i", fig:"crf", effects:["invert"], setup:c=>{c.sleep=c.r.wpick([["N1 sleep",3],["N2 sleep",3],["REM sleep",1],["quiet wakefulness",0.6]]); c.mod={k:"sleep", np:"sleep", adj:"sleep-related", conds:[cap(c.sleep),"Wake"]}}, make:c=>`Cortex-specific inversion of ${c.r.pick(V.resp)} during ${c.sleep}`},
  {src:26, eras:"i", fig:"crf", effects:["additive","responseGain"], setup:c=>{c.fac=c.r.pick(["Luminance","Caffeine","Eccentricity","Expectation","Sound"]); c.mod={k:"factor", np:c.fac.toLowerCase(), adj:"luminance-driven", conds:["High "+c.fac.toLowerCase(),"Low "+c.fac.toLowerCase()]}}, make:c=>`${c.fac} potentiates human visuocortical responses`},
- {src:0, eras:"i", fig:"crf", effects:["responseGain","contrastGain"], setup:c=>{c.ma=c.r.pick(V.modA); c.mod={k:"crossmodal", np:c.ma.toLowerCase()+" stimulation", adj:"crossmodal", conds:[c.ma,"Visual only"]}}, make:c=>`${c.ma} interactions modulate visuocortical gain`},
+ {src:0, eras:"i", fig:"crf", effects:["contrastGain","contrastGain","contrastGain","responseGain"], setup:c=>{c.ma=c.r.wpick([["Audiovisual",5],["Visuotactile",1],["Olfactory-visual",1],["Vestibular-visual",1]]); c.xm=XMODAL[c.ma]; c.mod={k:"crossmodal", np:c.ma.toLowerCase()+" congruence", adj:"crossmodal", conds:["Congruent","Incongruent"]}}, make:c=>`${c.ma} interactions modulate visuocortical gain`},
  {src:4, eras:"i", fig:"tuning", software:true, make:c=>`The population ${c.feature} toolbox`},
  {src:40, eras:"p", fig:"tuning", effects:["sharpen"], setup:c=>{c.mod=M.learning}, make:c=>`Perceptual learning selectively refines ${c.feature} representations in ${c.area}`},
  {src:37, eras:"p", fig:"tuning", setup:c=>{c.area=c.r.pick(["the human lateral geniculate nucleus","the human pulvinar","the human superior colliculus"])}, make:c=>`${cap(c.mod.np)} alters ${c.feature} processing in ${c.area}`},
@@ -578,6 +579,39 @@ const T = [
  {src:38, eras:"p", fig:"tuning", review:true, make:c=>`A review of the mechanisms by which ${c.mod.adj} feedback shapes visual selectivity`},
  {src:16, eras:"i", fig:"crf", effects:["null","responseGain"], setup:c=>{c.mod=M.divided}, make:c=>`The cost of divided attention for ${c.r.pick(["detection of simple visual features","numerosity judgments","contrast discrimination"])} primarily reflects limits in ${c.r.pick(["post-perceptual processing","working memory","decision-making","coffee intake"])}`}
 ];
+
+/* ---------- Crossmodal pairings (Park & Ling, 2026) ---------- */
+const XMODAL = {
+  Audiovisual:{sense:"auditory", noun:"sound", motion:"auditory motion", stim:"2-s bursts of white noise, cross-faded linearly between the ears so that interaural intensity differences produced a vivid percept of leftward or rightward motion", still:"the same noise at equal intensity in both ears", device:"MRI-compatible insert earphones", src:"auditory cortex", hub:"the superior temporal sulcus"},
+  Visuotactile:{sense:"tactile", noun:"touch", motion:"tactile motion", stim:"rows of piezoelectric pins raised in sequence across the right index fingertip, sweeping leftward or rightward over 2 s", still:"all pins vibrating together", device:"an MR-compatible piezoelectric pin array", src:"somatosensory cortex", hub:"the intraparietal sulcus"},
+  "Olfactory-visual":{sense:"olfactory", noun:"odor", motion:"birhinal odor motion", stim:"pulses of phenylethyl alcohol delivered first to one nostril and then the other, an order that observers reported as leftward or rightward", still:"simultaneous delivery to both nostrils", device:"an MR-compatible air-dilution olfactometer", src:"piriform cortex", hub:"orbitofrontal cortex"},
+  "Vestibular-visual":{sense:"vestibular", noun:"self-motion", motion:"vestibular motion", stim:"bipolar galvanic vestibular stimulation (1 mA) that induced a sense of leftward or rightward roll", still:"sham stimulation below threshold", device:"carbon-rubber electrodes over the mastoids", src:"parieto-insular vestibular cortex", hub:"area MSTd"}
+};
+/* ---------- Honorees for the retrospective (On Randolph Blake, 2026) ---------- */
+const HONOREES = [
+  {name:"the Naka–Rushton function", it:"the function", born:1966, ref:"naka1966", origin:"in the S-potentials of the fish retina", what:"four parameters and a ratio", gift:"knowing exactly when to saturate", stim:"gabor", toolkit:"a curve-fitting routine", odd:"fit, by our count, to more than a million voxels without once complaining about the noise ceiling", memory:"the semi-saturation constant, printed on a sticky note at the edge of a monitor"},
+  {name:"the Gabor patch", it:"the Gabor", born:1946, ref:"gabor1946", origin:"in a theory of communication written for electrical engineers", what:"a sinusoid politely windowed by a Gaussian", gift:"being localized in space and in frequency at the same time, as far as uncertainty allows", stim:"gabor", toolkit:"a single line of MATLAB", odd:"appeared in more of our figures than any author", memory:"a faint patch at 4° eccentricity, drifting just enough to stay visible"},
+  {name:"the 16% adapter", it:"the adapter", born:2022, ref:"vinke2022", origin:"in the top-up periods of a contrast adaptation run", what:"one contrast, shown again and again", gift:"bringing a voxel's unruly neurons into register", stim:"rings", toolkit:"sixty seconds of patience", odd:"sat through more scan hours than anyone in the lab and never once asked to be compensated at $40/hour", memory:"rings of gratings at a contrast so ordinary you'd stop seeing it"},
+  {name:"the fixation dot", it:"the dot", born:1997, ref:"brainard1997", origin:"at the exact center of every display we ever built", what:"a tenth of a degree of black", gift:"staying put while everything else moved", stim:"dot", toolkit:"a single pixel's worth of resolve", odd:"changed color roughly four million times so that observers would stay awake", memory:"a black dot, and the quiet effort of looking at nothing else"},
+  {name:"the stereoscope", it:"the stereoscope", born:1838, ref:"wheatstone1838", origin:"in Charles Wheatstone's arrangement of mirrors", what:"two mirrors and the conviction that the eyes can disagree", gift:"turning binocular conflict into an instrument", stim:"dichoptic", toolkit:"a chin rest and two front-surface mirrors", odd:"was realigned, by conservative estimate, before every single session", memory:"two gratings that refused to become one"},
+  {name:"Psychtoolbox", it:"Psychtoolbox", born:1997, ref:"brainard1997", origin:"in a pair of short papers in Spatial Vision", what:"a library that turns numbers into movies", gift:"timing to the frame", stim:"noise", toolkit:"a gamma table", odd:"survived every MATLAB release, which is more than the rest of us can say", memory:"a gray screen, the sync test passing, and the first stimulus appearing on time"}
+];
+const TRIBUTE_VOICES = [
+  ["The chin rest", "I held more heads steady than anyone in the department, and I never once asked where they were looking."],
+  ["The 3T Prisma", "People think I'm loud. I was only ever trying to keep the beat."],
+  ["The button box", "Two buttons. Thousands of decisions. I never judged a single one."],
+  ["The photometer", "I measured the room before anyone else arrived, and I measured it again after everyone left."],
+  ["The gamma table", "Nobody notices me when I'm right. That's the whole point."],
+  ["The mean-luminance gray", "I was the background of every experiment, and the foreground of none. I'm at peace with it."],
+  ["The eye tracker", "I watched everyone, and I only ever reported when they looked away."]
+];
+/* ---------- Toolboxes (The population spatial frequency toolbox, 2026) ---------- */
+const TOOL = {
+  "spatial frequency":{ab:"pSFT", tb:"pSF-Toolbox", q:"spatial frequency (SF)", short:"SF", range:"0.5 to 12 cycles per degree (cpd)", n:40, filt:"a narrow SF-bandpass filter of constant linear width (0.1 cpd), applied in the Fourier domain", seedStim:"a sample of uniform white noise", peak:"pSFT peak", fn:"log-Gaussian", par:"μ, σ, β, β<sub>0</sub>", cl:"amblyopia"},
+  orientation:{ab:"pOT", tb:"pOri-Toolbox", q:"orientation", short:"orientation", range:"0° to 180°", n:16, filt:"an orientation-bandpass filter (15° half-width), applied in the Fourier domain", seedStim:"a sample of uniform white noise", peak:"preferred orientation", fn:"von Mises", par:"μ, κ, β, β<sub>0</sub>", cl:"astigmatism"},
+  numerosity:{ab:"pNT", tb:"pNum-Toolbox", q:"numerosity", short:"numerosity", range:"1 to 64 dots", n:20, filt:"a matching procedure that equates total dot area and convex hull", seedStim:"a random placement of dots", peak:"preferred numerosity", fn:"log-Gaussian", par:"μ, σ, β, β<sub>0</sub>", cl:"dyscalculia"},
+  "motion direction":{ab:"pDT", tb:"pDir-Toolbox", q:"motion direction", short:"direction", range:"0° to 360°", n:24, filt:"a kinematogram generator at 100% coherence", seedStim:"a random field of dots", peak:"preferred direction", fn:"von Mises", par:"μ, κ, β, β<sub>0</sub>", cl:"motion-processing deficits"}
+};
 
 /* ---------- People ---------- */
 const TRAINEES = ["Bloem, I.M.","Klímová, M.","Vinke, L.N.","Ramirez, L.D.","Foster, J.J.","Pan, J.","Cicero, N.G.","Wiecek, E.","Wang, F.","Park, M.","Aghajari, S.","Kim, D.","Harrison, A."];
@@ -675,7 +709,7 @@ const REFS = {
  burr2008:[2008,"Burr & Ross, 2008","Burr, D., & Ross, J. (2008). A visual sense of number. <i>Current Biology, 18</i>, 425–428."],
  carandini2012:[2012,"Carandini & Heeger, 2012","Carandini, M., & Heeger, D. J. (2012). Normalization as a canonical neural computation. <i>Nature Reviews Neuroscience, 13</i>, 51–62."],
  carrasco2004:[2004,"Carrasco et al., 2004","Carrasco, M., <b>Ling, S.</b>, & Read, S. (2004). Attention alters appearance. <i>Nature Neuroscience, 7</i>, 308–313."],
- cicero2026:[2026,"Cicero et al., 2026","Cicero, N. G., Klímová, M., Vinke, L. N., <b>Ling, S.</b>, & Lewis, L. D. (2026). Cortex-specific inversion of visual responses during sleep. <i>Nature Communications</i>."],
+ cicero2026:[2026,"Cicero et al., 2026","Cicero, N. G., Klímová, M., Vinke, L. N., <b>Ling, S.</b>, & Lewis, L. D. (2026). Cortex-specific inversion of visual responses during sleep. <i>Nature Communications, 17</i>."],
  cicero2024:[2024,"Cicero et al., 2024","Cicero, N. G., Klímová, M., Lewis, L. D., & <b>Ling, S.</b> (2024). Differential cortical and subcortical visual processing with eyes shut. <i>Journal of Neurophysiology</i>."],
  dumoulin2008:[2008,"Dumoulin & Wandell, 2008","Dumoulin, S. O., & Wandell, B. A. (2008). Population receptive field estimates in human visual cortex. <i>NeuroImage, 39</i>, 647–660."],
  fischl2012:[2012,"Fischl, 2012","Fischl, B. (2012). FreeSurfer. <i>NeuroImage, 62</i>, 774–781."],
@@ -707,7 +741,21 @@ const REFS = {
  vinke2020:[2020,"Vinke & Ling, 2020","Vinke, L. N., & <b>Ling, S.</b> (2020). Luminance potentiates human visuocortical responses. <i>Journal of Neurophysiology</i>."],
  vinke2022:[2022,"Vinke et al., 2022","Vinke, L. N., Bloem, I. M., & <b>Ling, S.</b> (2022). Saturating nonlinearities of contrast response in human visual cortex. <i>Journal of Neuroscience</i>."],
  watson1983:[1983,"Watson & Pelli, 1983","Watson, A. B., & Pelli, D. G. (1983). QUEST: A Bayesian adaptive psychometric method. <i>Perception & Psychophysics, 33</i>, 113–120."],
- wiecek2026:[2026,"Wiecek et al., 2026","Wiecek, E., Ramirez, L. D., Klímová, M., & <b>Ling, S.</b> (2026). Spatial frequency tuning follows scale invariance in the human visual cortex. <i>Journal of Neuroscience</i>."]
+ wiecek2026:[2026,"Wiecek et al., 2026","Wiecek, E., Ramirez, L. D., Klímová, M., & <b>Ling, S.</b> (2026). Spatial frequency tuning follows scale invariance in the human visual cortex. <i>Journal of Neuroscience, 46</i>(4), e1490252025."],
+ blake1989:[1989,"Blake, 1989","Blake, R. (1989). A neural theory of binocular rivalry. <i>Psychological Review, 96</i>, 145–167."],
+ blakelogothetis2002:[2002,"Blake & Logothetis, 2002","Blake, R., & Logothetis, N. K. (2002). Visual competition. <i>Nature Reviews Neuroscience, 3</i>, 13–21."],
+ dale1999:[1999,"Dale, 1999","Dale, A. M. (1999). Optimal experimental design for event-related fMRI. <i>Human Brain Mapping, 8</i>, 109–114."],
+ gabor1946:[1946,"Gabor, 1946","Gabor, D. (1946). Theory of communication. <i>Journal of the Institution of Electrical Engineers, 93</i>, 429–457."],
+ iber2007:[2007,"Iber et al., 2007","Iber, C., Ancoli-Israel, S., Chesson, A. L., & Quan, S. F. (2007). <i>The AASM manual for the scoring of sleep and associated events</i>. American Academy of Sleep Medicine."],
+ kay2013:[2013,"Kay et al., 2013","Kay, K. N., Winawer, J., Mezer, A., & Wandell, B. A. (2013). Compressive spatial summation in human visual cortex. <i>Journal of Neurophysiology, 110</i>, 481–494."],
+ lerma2020:[2020,"Lerma-Usabiaga et al., 2020","Lerma-Usabiaga, G., Benson, N., Winawer, J., & Wandell, B. A. (2020). A validation framework for neuroimaging software: The case of population receptive fields. <i>PLoS Computational Biology, 16</i>, e1007924."],
+ lingtong2026:[2026,"Ling et al., 2026","<b>Ling, S.</b>, Brascamp, J. W., & Tong, F. (2026). On Randolph Blake. <i>Journal of Vision, 26</i>(10), 21."],
+ meredith1986:[1986,"Meredith & Stein, 1986","Meredith, M. A., & Stein, B. E. (1986). Visual, auditory, and somatosensory convergence on cells in superior colliculus results in multisensory integration. <i>Journal of Neurophysiology, 56</i>, 640–662."],
+ pelli1997:[1997,"Pelli, 1997","Pelli, D. G. (1997). The VideoToolbox software for visual psychophysics: Transforming numbers into movies. <i>Spatial Vision, 10</i>, 437–442."],
+ ramirez2026:[2026,"Ramirez et al., 2026","Ramirez, L. D., Wang, F., Wiecek, E., Vinke, L. N., & <b>Ling, S.</b> (2026). The population spatial frequency toolbox. <i>Journal of Open Research Software, 14</i>."],
+ rovamo1979:[1979,"Rovamo & Virsu, 1979","Rovamo, J., & Virsu, V. (1979). An estimation and application of the human cortical magnification factor. <i>Experimental Brain Research, 37</i>, 495–510."],
+ vinke2026:[2026,"Vinke et al., 2026","Vinke, L. N., <b>Ling, S.</b>, & Bloem, I. M. (2026). Model-based estimation of the population contrast response function in human visual cortex. <i>Journal of Vision, 26</i>(9), 7."],
+ wheatstone1838:[1838,"Wheatstone, 1838","Wheatstone, C. (1838). Contributions to the physiology of vision.—Part the first. On some remarkable, and hitherto unobserved, phenomena of binocular vision. <i>Philosophical Transactions of the Royal Society of London, 128</i>, 371–394."]
 };
 function cite(c, ...keys){
   const ok = keys.filter(k => REFS[k] && REFS[k][0] < c.year);
@@ -720,6 +768,7 @@ function cite(c, ...keys){
 const ATT = ["spatial","feature","temporal","transient","sustained","divided"];
 const ARO = ["pupil","cognitive","emotional","caffeine","emotion","state"];
 const kindOf = m => m.k || "spatial";
+const lcCond = x => /^[A-Z]\d|^REM/.test(x) ? x : x.toLowerCase();
 
 /* ---------- Generator ---------- */
 const ERA_YEARS = {g:[2004,2009], p:[2009,2015], i:[2016,2027]};
@@ -772,15 +821,19 @@ function generate(seed, eraSel){
   if (c.k === "sleep" || c.k === "eyes"){ c.method = "recorded simultaneous EEG-fMRI"; c.mk = "eegfmri"; }
   else if (["pupil","cognitive","emotional","caffeine"].includes(c.k) && c.mk === "fmri" && r.f() < 0.5){ c.method = "combined pupillometry with fMRI"; c.mk = "pupil"; }
   if (O.method){ const om = allMethods().find(x => x.t === O.method); c.method = om.t; c.mk = om.k; }
+  if ((c.mbm || c.si || t.software || c.k === "crossmodal") && !O.method){ const im = METHODS.i[0]; c.method = c.mbm ? "used model-based fMRI" : im.t; c.mk = "fmri"; }
+  c.software = !!t.software; c.tribute = !!t.tribute; c.src = t.src;
   c.mri = c.mk !== "psych";
-  c.model = figRng(c, 2).f() < (MODEL_SRC.includes(t.src) ? 0.75 : 0.2);
+  c.model = !c.software && !c.tribute && !c.mbm && c.k !== "sleep" && figRng(c, 2).f() < (MODEL_SRC.includes(t.src) ? 0.75 : 0.2);
   c.ptype = c.model ? "model" : c.mri ? "fmri" : "behavior";
   if (c.model && !O.method) c.method = `combined a normalization model of population responses with ${c.mri ? "fMRI" : "psychophysics"}`;
+  c.adapt = c.fig === "crf" && c.mri && c.era === "i" && !["sleep","eyes"].includes(c.k) && !c.model && (c.k === "crossmodal" || c.pcrf || t.src === 19 || figRng(c, 6).f() < 0.3);
   c.stim = chooseStim(c, figRng(c, 3)); c.layout = chooseLayout(c, figRng(c, 4)); c.frames = designFrames(c, figRng(c, 5));
   c.n = c.mri ? r.int(10, 24) : r.int(6, 12); if (O.n) c.n = O.n;
   c.cA = c.mod.conds[0]; c.cB = c.mod.conds[1];
   c.authors = authorsFor(c);
-  c.journal = t.software ? "Journal of Open Research Software" : t.review ? r.pick(["Brain Structure & Function","Annual Review of Vision Science"]) : r.wpick(JOURNALS[era]);
+  c.journal = t.software ? "Journal of Open Research Software" : t.tribute ? "Journal of Vision" : t.review ? r.pick(["Brain Structure & Function","Annual Review of Vision Science"]) : r.wpick(JOURNALS[era]);
+  if (t.tribute) c.authors = [ME, ...c.authors.filter(a => a !== ME)].slice(0, 3);
   if (O.journal) c.journal = O.journal;
   const vp = volPages(c.journal, c.year, r); c.vol = vp.v; c.pages = vp.p;
   c.task = c.mri ? r.pick(["performed a demanding fixation task","detected rare targets in an RSVP stream at fixation","reported brief contrast decrements","lay still and fixated"]) : r.pick(["judged the contrast of brief Gabor patches","reported the orientation of a brief target","compared the apparent contrast of two Gabors"]);
@@ -788,7 +841,7 @@ function generate(seed, eraSel){
 
   simulate(c);
   const p = {seed, eraSel, era, title:c.title, authors:c.authors, journal:c.journal, year:c.year, vol:c.vol, pages:c.pages, effect:c.effect, gaborOri:r.num(0, Math.PI)};
-  p.html = writePaper(c);
+  p.html = c.software ? writeSoftware(c) : c.tribute ? writeTribute(c) : writePaper(c);
   p.figs = c.figs;
   p.toc = c.toc;
   const src = CORPUS[t.src];
@@ -971,6 +1024,24 @@ const METHODS = {
   i:[{t:"used 3T fMRI with model-based population estimates", k:"fmri"},{t:"used high-resolution 7T fMRI", k:"fmri"},{t:"recorded simultaneous EEG-fMRI", k:"eegfmri"},{t:"combined pupillometry with fMRI", k:"pupil"}]
 };
 
+function designPCRF(c){
+  return `We ran two experiments in the same observers. Experiment 1 used a conventional fast event-related design: after 60 s of adaptation to 16% contrast, each of nine contrasts appeared for 2 s, interleaved with top-up adaptation (4–17 s), for 54 events per run. Experiment 2 used a design that conventional analyses cannot handle: after the same adaptation, contrasts changed every 0.5 s with no gaps and no top-up periods, sampled from a mixture of a Gaussian centered on the 16% adapter and a uniform distribution, so that the adapted state was maintained while the whole contrast range was still covered (388 events per 300-s run). Throughout both, observers detected targets in a rapid stream of letters at fixation.`;
+}
+function pcrfResults(c){
+  const q = figRng(c, 96), n = c.n, df = n - 1;
+  const rs = {C50:[q.num(0.35, 0.52), q.num(0.3, 0.42), q.num(0.32, 0.45)], Rmax:[q.num(0.6, 0.78), q.num(0.55, 0.68), q.num(0.5, 0.64)], n:[q.num(0.22, 0.32), q.num(0.2, 0.3), q.num(0.18, 0.28)]};
+  const r2 = [q.num(0.62, 0.76), q.num(0.5, 0.6), q.num(0.36, 0.46)], cv1 = [q.num(0.1, 0.14), q.num(0.06, 0.08), q.num(0.04, 0.06)], cv2 = cv1.map(x => x*q.num(0.6, 0.72));
+  const imp = [q.num(7.5, 11), q.num(5, 7.5), q.num(3.2, 4.8)], tv = x => (x*Math.sqrt(df)*3).toFixed(2);
+  const rois = c.sim.rois.slice(0, 3);
+  return `<h4>Model-based estimates match deconvolution</h4><p>Fit to the event-related data of Experiment 1, the model-based pCRF recovered the same contrast response as conventional deconvolution. Voxel-wise parameter estimates from the two approaches were correlated for the semi-saturation contrast (${rois.map((x, i) => `${x}: <i>r</i> = ${rs.C50[i].toFixed(2)}`).join("; ")}), the maximum response (${rois.map((x, i) => `${x}: <i>r</i> = ${rs.Rmax[i].toFixed(2)}`).join("; ")}) and the exponent (${rois.map((x, i) => `${x}: <i>r</i> = ${rs.n[i].toFixed(2)}`).join("; ")}; Fisher-<i>z</i> transformed, all <i>t</i>(${df}) > ${tv(rs.n[2])}, all <i>p</i> < .01), and median ROI estimates did not differ between methods (all <i>t</i>(${df}) < 1.8, all <i>p</i> > .1). The model produced a somewhat more compressed range of C<sub>50</sub> values. Evaluated at the nine tested contrasts, the two methods' contrast response functions agreed closely (median voxel-wise R² = ${r2.map((x, i) => `${x.toFixed(2)} in ${rois[i]}`).join(", ")}).</p>
+<h4>A design that deconvolution cannot analyze</h4><p>Experiment 2 presented a new contrast every 0.5 s with no gaps, a sequence that has no conditions to average. The pCRF model still predicted held-out runs (mean cvR² = ${cv2.map((x, i) => `${x.toFixed(2)} in ${rois[i]}`).join(", ")}, compared with ${cv1.map(x => x.toFixed(2)).join(", ")} for the event-related design; all <i>p</i> < .001) and beat a stimulus-shuffled null in every area (improvement in SSE ${imp.map((x, i) => `${x.toFixed(1)}% in ${rois[i]}`).join(", ")}; all <i>p</i> < .001). As in the event-related data, R<sub>max</sub> fell from V1 to V3, and voxels with more peripheral pRFs had higher semi-saturation contrasts.</p>`;
+}
+function sleepControls(c){
+  const q = figRng(c, 97), n = c.n, kc = q.int(120, 260), none = q.num(93.5, 97.5), rt = [q.num(1.05, 1.6), q.num(1.05, 1.6), q.num(1.05, 1.6)];
+  return `<h4>Not an arousal response</h4><p>Strong stimulation during sleep could trigger arousals, whose sympathetic vasoconstriction lowers BOLD across cortex. Arousals were no more frequent during stimulation than during baseline (<i>F</i>(2, ${3*n - 6}) = ${q.num(0.2, 0.8).toFixed(2)}, <i>p</i> = ${q.num(0.45, 0.85).toFixed(2)}), trials containing them had been excluded, and the response was focal: no other cortical or subcortical region, including the pulvinar and primary auditory cortex, showed a stimulus-locked change.</p>
+<h4>Not K-complexes</h4><p>K-complexes can be evoked by sensory input and lower cortical BOLD. We identified ${kc} of them; ${none.toFixed(1)}% of trials contained none, their rate did not differ between high-intensity, low-intensity and baseline periods (${rt.map(x => x.toFixed(2)).join(", ")} per min), they were spread evenly through the trial rather than locked to its onset, and trials with and without a K-complex produced the same response.</p>
+<h4>Not a vascular artifact</h4><p>A vascular steal would predict increases in neighboring tissue, and the ${c.sim.rois[0]}, the only region that activated, does not share the visual cortex's blood supply. Nor is a surge in oxygen consumption likely, because cortical metabolism and excitability fall during sleep and the steady-state visual evoked potential was attenuated. The inversion is best explained by stimulus-driven inhibition within visual cortex.</p>`;
+}
 function procedureText(c){
   const k = c.k, A = c.cA.toLowerCase(), B = c.cB.toLowerCase();
   const T = {
@@ -989,10 +1060,12 @@ function procedureText(c){
     learning:`Observers trained for five days on fine orientation discrimination at one reference orientation (${A}). The orthogonal orientation served as the ${B} control.`,
     expectation:`A central cue predicted the orientation of the upcoming grating with 75% validity. ${cap(A)} trials matched the cue; ${B} trials did not.`,
     memory:`On ${A} trials observers held a grating in memory over a 10-s delay; on ${B} trials the same grating was shown continuously.`,
-    sleep:`Observers slept in the scanner overnight. Flickering checkerboards were presented intermittently during wakefulness and sleep, and sleep stages were scored offline from the simultaneously recorded EEG.`,
+    sleep: c.sleep === "REM sleep"
+      ? `Observers returned for an overnight session, the only way to reach REM in the scanner. They lay with their eyes closed while full-field flicker was presented through the eyelids, independent of sleep stage, and sleep stages were scored offline from the simultaneously recorded EEG.`
+      : `Sessions began between 1:00 and 2:30 PM to offer an afternoon nap. After an eyes-open localizer, observers lay with their eyes closed for a single 68-min run and were told they were free to fall asleep. Full-field flicker (16-s trials, ramped on and off over 2 s) was presented through the closed eyelids, interleaved with baseline trials and independent of sleep stage. To track behavioral arousal, observers pressed a button after every full breath; an MR-compatible eye tracker confirmed that the eyes stayed closed.`,
     eyes:`Observers alternated between blocks with eyes open and eyes closed while bright flicker was presented through the eyelids or directly to the open eyes.`,
     state:`Observers completed a validated induction protocol for a ${c.mod.np.replace(/^a /,"")} before each run, alternating with baseline runs.`,
-    crossmodal:`On half of the blocks a co-occurring ${c.cA.toLowerCase()} stimulus accompanied each visual presentation; the other half were visual only.`,
+    crossmodal:(x => `Vertical gratings drifted leftward or rightward at 2 Hz while ${x.motion} was delivered through ${x.device}. The ${x.sense} stimuli were ${x.stim}. On ${A} trials the ${x.noun} moved in the same direction as the gratings, on ${B} trials in the opposite direction, and on stationary trials we presented ${x.still}. Directions were assigned at random on each trial, so the ${A} and ${B} conditions were built from physically identical inputs. Neither modality was task relevant: observers reported color changes of the fixation point, which sat inside a static bullseye (1.2°) that suppressed optokinetic nystagmus.`)(c.xm || XMODAL.Audiovisual),
     factor:`Blocks alternated between high and low ${c.mod.np}, with all other stimulus properties held constant.`
   };
   return T[k] || T.spatial;
@@ -1000,6 +1073,9 @@ function procedureText(c){
 
 function stimulusText(c){
   const st = c.stim;
+  if (st.type === "rings") return `Stimuli followed our earlier design${cite(c,"vinke2022")}: five concentric rings of eight circular apertures, offset by 22.5° in polar angle from ring to ring, each holding a vertical grating whose spatial frequency was scaled for cortical magnification (from 9.4 cycles/° at 0.9° to 2.0 cycles/° at 7°)${cite(c,"rovamo1979")}. Apertures grew from 0.3° to 2.4° in radius, and the display spanned 0.6° to 9.4° of eccentricity. Nine contrasts (2.7–96%) were log-spaced around a 16% adapting contrast.`;
+  if (st.type === "flicker") return STIM_DESC.flicker(st) + (c.fig === "crf" ? " Modulation depth took one of seven log-spaced values between 1.5% and 100%." : "");
+  if (c.fig === "tuning" && c.feature === "spatial frequency" && c.mri && c.era === "i") return `Stimuli were band-pass filtered noise at 40 log-spaced peak spatial frequencies between 0.5 and 12 cycles/° (filter width 0.2 cycles/°), filling a ${st.outer*2}° aperture at full contrast. Each frequency was shown for 1 s, with new noise samples every 100 ms, in a randomized order within 40-s blocks${cite(c,"aghajari2020")}.`;
   if (st.type === "dots") return `Stimuli were arrays of 1 to 64 black and white dots, presented in log₂ steps and matched for total surface area and convex hull so that numerosity could not be inferred from low-level cues${cite(c,"burr2008")}.`;
   if (st.type === "rdk") return `Stimuli were random-dot kinematograms (100% coherence, 6°/s) moving in one of eight directions spaced 45° apart.`;
   let t = STIM_DESC[st.type](st);
@@ -1016,11 +1092,13 @@ function introText(c){
   else if (ARO.includes(k)) p1 = `Moment-to-moment fluctuations in arousal, often indexed by pupil size, are thought to adjust neural gain throughout cortex${cite(c,"aston2005")}. Elevated arousal enhances perceived contrast${cite(c,"kim2017")}, its pupillary signature depends on luminance${cite(c,"pan2022")}, and its effects appear to reach early visual cortex${cite(c,"geurts2024","pan2025")}. How ${m} shapes visual responses, however, is far from settled.`;
   else if (k === "learning" || k === "reward") p1 = `Experience changes perception. Practice and reward can produce lasting improvements in fine discrimination, and perceptual learning refines orientation representations in early visual cortex${cite(c,"jehee2012")}. Whether these improvements reflect changes in response gain or in selectivity is still unclear.`;
   else if (k === "memory" || k === "expectation") p1 = `Not all visual signals arrive from the retina. Information held in memory or predicted from context also evokes responses in visual cortex, but whether such internally generated signals obey the same computations as sensory input is debated${cite(c,"bloem2018")}.`;
+  else if (k === "crossmodal") p1 = `Visual cortex is usually treated as modality-specific, with integration across the senses reserved for association cortex. Yet ${c.xm.sense} signals reach even early visual areas, and a ${c.xm.noun} that is aligned with a visual event can raise contrast sensitivity for it${cite(c,"meredith1986")}. How such crossmodal interactions change the gain of visuocortical responses is not known.`;
+  else if (k === "sleep" && c.sleep !== "quiet wakefulness") p1 = `During sleep we disengage from the world. The eyes close, but some light still passes through the eyelids, and luminance changes are perceived through closed eyes while awake${cite(c,"cicero2024")}. The thalamus is thought to gate sensory relay during sleep, yet sensory signals can still reach cortex. Where along the visual pathway sleep intervenes in humans is unknown.`;
   else if (k === "sleep" || k === "eyes") p1 = `Visual cortex does not go quiet when the eyes close or when we fall asleep${cite(c,"cicero2024","cicero2026")}. How the brain's state changes the transformation from stimulus to cortical response remains poorly understood in humans.`;
   else p1 = `Visual responses are shaped by factors beyond the stimulus itself, including ambient luminance${cite(c,"vinke2020")} and input from the other senses${cite(c,"park2026")}. How such factors interact with the contrast-dependent machinery of early vision is not well understood.`;
 
   let p2;
-  if (c.fig === "crf") p2 = `A useful way to characterize these influences is the contrast response function (CRF), which relates stimulus contrast to response and is well described by a Naka–Rushton function${cite(c,"naka1966")}. A modulation can shift the CRF leftward (contrast gain), scale it multiplicatively (response gain), or add a constant offset, and each form points to a different mechanism${cite(c,"ling2006a","pestilli2009","foster2022")}. The normalization model of attention unifies the first two, predicting that the form depends on the relative sizes of the stimulus and the attention field${cite(c,"reynolds2009")}, and normalization more generally is thought to be a canonical neural computation${cite(c,"heeger1992","carandini2012")}. Measuring BOLD CRFs is not trivial, because they often fail to saturate${cite(c,"vinke2022")}.`;
+  if (c.fig === "crf") p2 = `A useful way to characterize these influences is the contrast response function (CRF), which relates stimulus contrast to response and is well described by a Naka–Rushton function${cite(c,"naka1966")}. A modulation can shift the CRF leftward (contrast gain), scale it multiplicatively (response gain), or add a constant offset, and each form points to a different mechanism${cite(c,"ling2006a","pestilli2009","foster2022")}. The normalization model of attention unifies the first two, predicting that the form depends on the relative sizes of the stimulus and the attention field${cite(c,"reynolds2009")}, and normalization more generally is thought to be a canonical neural computation${cite(c,"heeger1992","carandini2012")}. Measuring BOLD CRFs is not trivial, because they often fail to saturate${cite(c,"vinke2022")}.${c.adapt ? ` Neurons within a voxel saturate at different contrasts, so their pooled response looks nearly linear; adapting to a mid-range contrast brings them into register, and the pooled signal then keeps its saturating shape${cite(c,"vinke2022")}.` : ""}${c.pcrf ? ` Even so, conventional analyses demand designs with widely spaced, repeated conditions, which limits how many contrasts can be sampled in a session.` : ""}`;
   else {
     const fs = {"spatial frequency":`In human visual cortex, population spatial frequency tuning can now be estimated directly from fMRI${cite(c,"aghajari2020","ramirez2025","wiecek2026")}.`,
       orientation:`Orientation-tuned normalization in human early visual cortex is highly specific${cite(c,"klimova2021","klimova2023")}, making orientation a natural feature in which to look for changes in selectivity.`,
@@ -1045,15 +1123,8 @@ function affList(c){
   return {affs, sups};
 }
 
-function writePaper(c){
-  const r = c.r, S = c.sim, d = S.defs, n = c.n, kd = d[S.key], sd2 = d[S.sec];
-  const A = c.cA, B = c.cB, a = A.toLowerCase(), b = B.toLowerCase();
-  c.figs = []; c.toc = [];
-  const fig = (type, caption) => { const id = c.figs.length; c.figs.push({type}); return `<figure class="fig"><canvas data-fig="${id}" role="img" aria-label="${caption.replace(/<[^>]+>/g,"").replace(/"/g,"'")}"></canvas><figcaption>${caption}</figcaption></figure>`; };
-  const sec = (id, h) => { c.toc.push([id,h]); return `<h3 id="s-${id}">${h}</h3>`; };
-  const fmt = (v, dd) => v.toFixed(dd.dp);
-
-  // header
+function headHTML(c, abstract, sig, kw){
+  const r = c.r;
   const {affs, sups} = affList(c);
   const parts = c.authors.map((au,i) => `${au === ME ? `<span class="me">${au}</span>` : au}<sup>${sups[i]}</sup>`);
   const authorsHtml = parts.length > 1 ? parts.slice(0,-1).join(", ") + " & " + parts[parts.length-1] : parts[0];
@@ -1061,6 +1132,119 @@ function writePaper(c){
   const recY = pubM - recDelta < 0 ? c.year-1 : c.year, recM = (pubM - recDelta + 12) % 12;
   const accM = (pubM + 11) % 12, accY = pubM === 0 ? c.year-1 : c.year;
   const date = (m,y) => `${MONTHS[m]} ${r.int(1,28)}, ${y}`;
+
+  return `<div class="cite-line"><b>${c.journal}</b><span>${c.year}</span><span>${c.vol}: ${c.pages}</span></div>
+<h2>${c.title}</h2>
+<p class="authors">${authorsHtml}</p>
+<ol class="affs">${affs.map((x,i)=>`<li><sup>${i+1}</sup> ${x}</li>`).join("")}</ol>
+<div class="dates"><span>Received ${date(recM, recY)}</span><span>Accepted ${date(accM, accY)}</span></div>
+<p class="sec">Abstract</p><p class="abstract">${abstract}</p>${sig}
+<div class="lay"><p class="sec">${c.layHead || "Lay summary"}</p><p>${c.lay || r.pick(ANALOGY[c.effect])}</p></div>
+<p class="sec">Keywords</p><ul class="kw">${kw.map(k=>`<li>${k}</li>`).join("")}</ul>
+<div class="article">`;
+}
+const LAY = {
+  pcrf:"If the formation of a percept were a Lego model, contrast is the one piece you absolutely don't want to lose under the couch. This method lets you lift up the couch.",
+  crossmodal:"Like a friend humming along while you strain to hear a song: when the tune matches, you catch the faint notes sooner; when they hum something else, the quiet parts get harder to hear. The loud parts sound the same either way.",
+  sleep:"Like a night doorman who still signs for every package but stamps each one 'return to sender' before it reaches the upstairs offices.",
+  si:"Like a set of nesting rulers: the small ones near the center of gaze have fine markings and the big ones in the periphery have coarse ones, but every ruler carries about the same number of ticks.",
+  software:"Like publishing the recipe along with the cake: anyone with an oven and an hour of scan time can now bake the same tuning curves.",
+  tribute:"Like a toast at a retirement party, if the retiree had spent its whole career on the lab's hard drives."
+};
+const joinAnd = L => L.length > 1 ? L.slice(0, -1).join(", ") + " and " + L[L.length - 1] : (L[0] || "");
+function backHTML(c, ack){
+  const ini = c.authors.map(initialsOf), fa = ini[0];
+  let h = `<div class="backmatter"><p><b>Acknowledgments.</b> ${ack || (c.era === "i" ? "This work was supported by National Institutes of Health grant R01 EY035640 (S.L.)." : "This work was supported by the National Eye Institute.")}</p>
+<p><b>Author contributions.</b> ${c.tribute ? `${ini.join(", ").replace(/, ([^,]*)$/, " and $1")} wrote the paper.` : `${fa} and S.L. designed the research; ${fa} performed the research and analyzed the data; ${ini.join(", ").replace(/, ([^,]*)$/, " and $1")} wrote the paper.`}</p>
+<p><b>Competing interests.</b> The authors declare no competing financial interests.</p></div>`;
+  const refList = [...c.used].map(k => REFS[k][2]).sort((x,y)=>x.replace(/<[^>]+>/g,"").localeCompare(y.replace(/<[^>]+>/g,"")));
+  return h + `<p class="sec" style="margin-top:20px">References</p><ol class="refs">${refList.map(x=>`<li>${x}</li>`).join("")}</ol>`;
+}
+function figHelpers(c){
+  c.figs = []; c.toc = [];
+  return {
+    fig:(type, caption) => { const id = c.figs.length; c.figs.push({type}); return `<figure class="fig"><canvas data-fig="${id}" role="img" aria-label="${caption.replace(/<[^>]+>/g,"").replace(/"/g,"'")}"></canvas><figcaption>${caption}</figcaption></figure>`; },
+    sec:(id, h) => { c.toc.push([id,h]); return `<h3 id="s-${id}">${h}</h3>`; }
+  };
+}
+
+/* ---------- Software papers (The population spatial frequency toolbox, 2026) ---------- */
+function writeSoftware(c){
+  const r = c.r, q = figRng(c, 120), T0 = TOOL[c.feature] || TOOL["spatial frequency"]; c.tool = T0;
+  const {fig, sec} = figHelpers(c), sf = c.feature === "spatial frequency", ab = T0.ab, tb = T0.tb;
+  c.lay = LAY.software; c.layout = "block";
+  planFigures(c);
+  c.vd.toolfit = VBUILD.toolfit(c, figRng(c, 121));
+  const snr = [["5.29 dB", 0.05], ["−0.51 dB", 0.13], ["−4.29 dB", 0.26]];
+  c.vd.recovery = {sets:snr.map(([lab, ns], i) => { const qq = figRng(c, 122 + i), tr = [...Array(60)].map(() => qq.num(0.5, 6)), rc = tr.map(x => Math.max(0.3, x*(1 + qq.norm(0, ns))));
+    return {tr, rc, q:pearson(tr, rc), kd:{ax:T0.peak.replace(/^pSFT /, "").replace(/^preferred /, "")}, title:`SNR ${lab}`}; })};
+  c.vd.recovery.kd = c.vd.recovery.sets[0].kd; c.vd.recovery.q = c.vd.recovery.sets[0].q;
+  const abstract = `A goal of vision science is to capture the response properties of neurons in visual cortex with computational models. One such property is ${T0.q} tuning: neural populations respond selectively to particular ${T0.short === "SF" ? "bands of spatial frequency" : T0.short + " values"}, which sets the grain of what they can represent. The Population ${c.feature.split(" ").map(cap).join(" ")} Toolbox (${tb}) is a MATLAB package for estimating the ${T0.short} tuning of neural populations, voxel by voxel, from fMRI data. It includes stimulus generation and presentation scripts, model-fitting tools and a validation module, and versions of it have already been used across several lines of research.`;
+  const kw = ["fMRI", `population ${c.feature} tuning`, "vision science", "visual cortex", "open-source software"];
+  let h = headHTML(c, abstract, "", kw);
+  h += sec("overview", "(1) Overview");
+  h += `<h4>Introduction</h4><p>Neurons in early visual cortex are selective for narrow bands of ${T0.q}${cite(c, sf ? "aghajari2020" : "mcadams1999")}. Their tuning is summarized by a peak, the value that drives the strongest response, and a bandwidth, the range that drives any response at all. Together these set a limit on what the cortical sheet can resolve. ${sf ? "Tuning is also retinotopically organized: foveal populations prefer higher spatial frequencies and have smaller receptive fields, peripheral populations prefer lower ones, and the trade-off steepens from V1 to V3. The result is a visual field that is fine-grained at the center and coarse at the edges." : `How ${T0.q} tuning varies across the visual field, and across V1 to V3, is far less well mapped.`}</p>`;
+  h += `<p>Precise maps of ${T0.short} tuning are needed to isolate how cognitive state changes it${cite(c, "ramirez2025")}. Earlier fMRI approaches faced a trade-off: phase-encoded designs map the peak but are blind to the tuning profile, while block designs capture the profile but are too slow for the many stimuli that voxel-wise tuning curves require. The population tuning approach (${ab}) resolves this${cite(c, "aghajari2020")}. ${tb} packages it as a standardized, open-source pipeline. ${sf ? "Versions of it have shown that attention attracts peak tuning toward the attended frequency" + cite(c, "ramirez2025") + " and that the number of cycles per receptive field is constant across early visual cortex" + cite(c, "wiecek2026") + "; pilot work has" : "It extends the spatial frequency version" + cite(c, "ramirez2026") + " to " + c.feature + ", and pilot work has"} begun to address clinical questions about ${T0.cl}.</p>`;
+  h += `<h4>Implementation and architecture</h4><p>The software has two main modules: <b>measure-${ab}</b>, with scripts for generating, verifying and presenting stimuli through Psychtoolbox${cite(c, "brainard1997", "pelli1997")}; and <b>estimate-${ab}</b>, with scripts for fitting the ${ab} model to voxel-wise BOLD time series. A sub-module, <b>validate-${ab}</b>, demonstrates the computational validity of the pipeline.</p>`;
+  h += `<h4>Stimulus generation and experimental design</h4><p>measure-${ab} generates stimuli designed to drive maximal variation in ${T0.short} responses while minimizing adaptation and unwanted biases. Every stimulus begins as ${T0.seedStim}; ${T0.filt}, then isolates a single ${T0.short === "SF" ? "band" : "value"}. To sample the tuning space, ${T0.n} levels spanning ${T0.range} are created${sf ? ", logarithmically spaced because spatial frequency is represented logarithmically in visual cortex" : ""} (Fig. 1). A verification function confirms that the energy lies only where it should and saves the textures for the session, provided the screen parameters match the scanner setup.</p>`;
+  h += fig("design", `<b>Figure 1.</b> ${ab} measurement. <b>a</b>, Example stimulus: ${STIM_SHORT[c.stim.type] || "a filtered noise pattern"}. <b>b</b>, Scan design: six 40-s stimulus blocks separated by 10-s blank periods; within each block, the ${T0.n} stimuli appear in random order while the observer detects luminance changes at fixation.`);
+  h += `<h4>Experimental procedure</h4><p>A template session script (run_session.m) loops through nine runs by default, enough to fit within an hour of scanning. Each run contains six stimulus blocks, each surrounded by blank periods; within a block, stimuli appear in a randomized event-related order, which allows the full tuning profile to be estimated for every voxel. Observers fixate and press a button when the fixation dot changes luminance. The stimulus time series for every block is saved separately, because the series across blocks and runs must be concatenated into a single input vector for model fitting.</p>`;
+  h += `<h4>Voxel-wise modeling</h4><p>estimate${ab} is the main high-level function, and it calls fitVoxels for voxel-wise optimization. Given the stimulus time series, the BOLD time series in percent signal change and a hemodynamic response function, it returns the estimated parameters (${T0.par}), tuning curves, predicted neural and BOLD time series, R², error and optimizer exit flags. The population response is modeled as a ${T0.fn} function of the stimulus:</p>`;
+  h += sf ? `<div class="eq"><span class="m">R[f(t)] = exp(−(log f(t) − log μ)² / 2σ²)</span><span class="no">(1)</span></div>` : `<div class="eq"><span class="m">R[x(t)] = exp(κ · (cos(x(t) − μ) − 1))</span><span class="no">(1)</span></div>`;
+  h += `<p>where μ is the ${T0.peak} and ${sf ? "σ the bandwidth" : "κ the concentration"}. ${sf ? "During blank periods the input is set to a small non-zero value (0.0001) to avoid taking the logarithm of zero. " : ""}The response is convolved with a hemodynamic response function and scaled:</p><div class="eq"><span class="m">B(t) = β<sub>0</sub> + β · R ∗ h(t)</span><span class="no">(2)</span></div><p>By default <i>h</i> is a gamma function with time constant 1.08, phase delay 3 and onset delay 2.05 s${cite(c, "boynton1996")}; voxel-wise HRFs can be supplied instead. Parameters are found by minimizing the sum of squared error with fmincon (Fig. 2a). Combined with population receptive field estimates${cite(c, "dumoulin2008", "kay2013")}, the fitted peaks should reproduce the known relationship with eccentricity (Fig. 2b).</p>`;
+  h += fig("toolfit", `<b>Figure 2.</b> Voxel-wise estimation. <b>a</b>, A single voxel's measured BOLD time series (dashed) and the ${ab} model's prediction (red); gray bands mark stimulus blocks. <b>b</b>, ${cap(T0.peak)} as a function of pRF eccentricity in V1–V3, from the sample dataset (70 voxels per area shown).`);
+  const rs = c.vd.recovery.sets.map(x => x.q.r);
+  h += `<h4>Validation</h4><p>The validate-${ab} sub-module follows the validation framework of Lerma-Usabiaga and colleagues${cite(c, "lerma2020")}. It generates synthetic BOLD data from known parameters at three noise levels (SNR of 5.29, −0.51 and −4.29 dB, defined as 20·log<sub>10</sub> of the ratio of signal to noise RMS), runs the estimation pipeline on them, and compares recovered with true parameters using RMSE and Pearson correlations with bootstrap confidence intervals. Recovery was good even at the lowest SNR (<i>r</i> = ${rs.map(x => x.toFixed(2)).join(", ")} from highest to lowest; Fig. 3).</p>`;
+  h += fig("recovery", `<b>Figure 3.</b> Computational validity. True versus recovered ${T0.peak} for 60 simulated voxels at each of three BOLD noise levels. The dashed line marks identity; correlations are shown in each panel.`);
+  h += `<h4>Quality control</h4><p>Example data and scripts test the installation. The estimation module includes a sample pipeline (example_pipeline.m) that checks for the required toolboxes and fits real data from two observers, 100 voxels each in V1, V2 and V3.</p>`;
+  h += sec("availability", "(2) Availability");
+  const contrib = c.authors.filter(a => a !== ME).slice(1).concat(["Aghajari, S."]).slice(0, 2);
+  h += `<h4>Operating system</h4><p>Linux (Ubuntu 20.04 or 22.04 LTS), macOS 10.15.7 or later, Windows 10 or later.</p><h4>Programming language</h4><p>MATLAB 2014b or later.</p><h4>Additional system requirements</h4><p>At least 30 MB of disk space; requirements scale with the data and, when generating textures, with screen resolution. A multi-core processor is recommended.</p><h4>Dependencies</h4><p>Psychtoolbox-3; MATLAB Optimization Toolbox; MATLAB Parallel Computing Toolbox (recommended).</p><h4>List of contributors</h4><p>${contrib.map(a => a.split(", ").reverse().join(" ")).join("; ")}.</p><h4>Software location</h4><p>Code repository: ${tb}. Licence: GPL-3.0. Version published: 1.0. Date published: ${MONTHS[q.int(0, 11)]} ${c.year}.</p><h4>Language</h4><p>English.</p>`;
+  h += sec("reuse", "(3) Reuse potential");
+  h += `<p>${tb} is intended for researchers studying visual processing with fMRI, particularly ${T0.q} tuning. The code is modular and documented so it can be adapted: measure-${ab} could, for example, be repurposed to map ${sf ? "orientation or spatiotemporal" : "spatial frequency"} tuning, and the maps from estimate-${ab} could serve as priors for EEG or MEG, to study how coarse-to-fine processing unfolds in time. Because a full map takes about an hour of scanning, the approach also suits clinical research. Questions and contributions are welcome through the repository's issue tracker.</p>`;
+  h += sec("back", "Acknowledgments and references") + backHTML(c, "This work was supported by National Institutes of Health grant R01 EY028163 (S.L.).");
+  return recolor(h + `</div>`, c);
+}
+
+/* ---------- Retrospectives (On Randolph Blake, 2026) ---------- */
+function writeTribute(c){
+  const r = c.r, q = figRng(c, 130), H0 = c.hon, nm = H0.name, Nm = cap(nm), it = H0.it, age = c.year - H0.born;
+  const {fig, sec} = figHelpers(c);
+  c.lay = LAY.tribute; c.layHead = "In one sentence";
+  planFigures(c);
+  const others = HONOREES.filter(x => x !== H0 && x.born <= c.year), pal = others.length ? q.pick(others) : null;
+  const voices = [...TRIBUTE_VOICES].sort(() => q.f() - 0.5).slice(0, 2);
+  const yrs = age > 0 ? `${age} years` : "a remarkably short time";
+  const abstract = `${Nm} has had a profound influence on vision science. In a career spanning ${yrs}, it has shown time and again what a well-chosen tool can reveal about perception, and it has quietly trained generations of graduate students along the way. Rather than survey its corpus exhaustively, we try to paint a portrait of what we consider an aspirational career in science: one that valued process over product, and fits over metrics. We hope this piece captures not only ${it}'s contributions but also the personality it brought to the lab, and how that shaped the people fortunate enough to work alongside it.`;
+  let h = headHTML(c, abstract, "", [nm, "retrospective", "history of vision science", "psychophysics"]);
+  h += sec("science", "The tool and the science");
+  h += `<p>This should sound familiar to anyone who has worked alongside ${nm}. The data are in, you have explored every analysis you can think of, and nothing makes sense. So you turn to ${it}. It drops whatever it was doing, and an hour later, what felt like a failed experiment has turned into a finding, with the follow-up analyses already sketched. If you haven't worked with ${it}, this may sound like an exceptional encounter. If you have, you know it happened all the time.</p>`;
+  const topics = [["contrast gain with transient attention", "ling2006a"], ["normalization during binocular rivalry", "lingblake2012"], ["the attentional modulation of the contrast response", "bloem2019"], ["saturating BOLD contrast responses", "vinke2022"], ["population spatial frequency tuning", "aghajari2020"], ["the specificity of tuned normalization", "klimova2021"]].filter(([, k]) => REFS[k][0] < c.year);
+  const tp = topics.sort(() => q.f() - 0.5).slice(0, 3);
+  if (tp.length) h += `<p>Its interests have been wide-reaching, and its fingerprints are on work as varied as ${joinAnd(tp.map(([t, k]) => t + cite(c, k)))}. What is striking is not only the breadth of that list but the coherence beneath it: each thread reflects a restless curiosity about how the visual system builds a stable representation of the world from ambiguous input.</p>`;
+  h += voices.map(([who, line]) => `<p><b>${who}:</b> <i>${line}</i></p>`).join("");
+  h += sec("origins", "Origins");
+  h += `<p>${Nm} was born in ${H0.born}, ${H0.origin}${cite(c, H0.ref)}. It was, on paper, modest: ${H0.what}. But from the start its gift was ${H0.gift}. Like the best psychophysics, it carved nature at its seams with little more than ${H0.toolkit}, and it turned to heavier machinery only when a question truly demanded it.</p>`;
+  h += sec("cooperation", "Rivalry and cooperation");
+  h += `<p>${pal ? `Its longest collaboration was with ${pal.name}. The two could easily have competed for space in the Methods section; instead they divided the labor, and the papers were better for it.` : "It was, from the beginning, a collaborator."} When the field split over whether attention changes the gain of neural responses or their tuning, ${it} did not take sides. It fit both models and let the data decide${cite(c, "lingliu2009")}. ${c.era === "p" || c.year > 2002 ? `That instinct for consensus is the same one that once turned a debate over binocular rivalry into one of the field's most cited reviews${cite(c, "blakelogothetis2002")}.` : ""}</p>`;
+  h += sec("boldly", "To boldly go");
+  h += `<p>Its contributions outside the lab are harder to quantify. It ${H0.odd}. It has appeared in introductory perception textbooks, on at least one conference T-shirt, and in the dreams of more than one graduate student the night before a committee meeting.</p>`;
+  h += `<p><b>Sam Ling:</b> <i>Memories can beguile. You'd think I could summon the first time I worked with ${it}. But when I close my eyes and go back, the events themselves blur. What remains are strands: the hum of the projector, the mean-luminance gray, ${H0.memory}. Sometimes, puzzling over a student's data in my own lab, I close my eyes and it takes shape. Fit.</i></p>`;
+  h += fig("stereo", `<b>Figure 1.</b> Stereo photograph of ${nm} at its Festschrift (${c.year}). Parallel fusers should fuse the top pair, cross-fusers the bottom pair.`);
+  h += sec("nutshell", "In a nutshell . . .");
+  h += `<p>${Nm} has had a profound influence. That much is apparent from a glance at its record: ${q.int(300, 900)} papers, more than ${q.int(20, 90)},000 citations, and an H-index that would embarrass most of the people who use it. Beneath that record lie recurring themes: rigor, collaboration and a genuine love of discovery. Through it, the field has cultivated something citation counts cannot capture: a spirit of curiosity and of delight in the doing of science, which its users carry into their own labs and classrooms every day.</p>`;
+  h += sec("back", "Acknowledgments and references") + backHTML(c, `We thank everyone who has ever fit, rendered, fixated on or aligned ${nm}.`);
+  return recolor(h + `</div>`, c);
+}
+
+function writePaper(c){
+  c.lay = c.pcrf ? LAY.pcrf : c.k === "crossmodal" ? LAY.crossmodal : (c.k === "sleep" && c.sleep !== "quiet wakefulness") ? LAY.sleep : c.si ? LAY.si : null;
+  const r = c.r, S = c.sim, d = S.defs, n = c.n, kd = d[S.key], sd2 = d[S.sec];
+  const A = c.cA, B = c.cB, a = lcCond(A), b = lcCond(B);
+  c.figs = []; c.toc = [];
+  const fig = (type, caption) => { const id = c.figs.length; c.figs.push({type}); return `<figure class="fig"><canvas data-fig="${id}" role="img" aria-label="${caption.replace(/<[^>]+>/g,"").replace(/"/g,"'")}"></canvas><figcaption>${caption}</figcaption></figure>`; };
+  const sec = (id, h) => { c.toc.push([id,h]); return `<h3 id="s-${id}">${h}</h3>`; };
+  const fmt = (v, dd) => v.toFixed(dd.dp);
 
   const abstract = `${c.fig === "crf"
     ? `${cap(c.mod.np)} is known to shape how ${c.area} encodes contrast, yet whether it acts by changing sensitivity or by scaling the response remains contested.`
@@ -1073,15 +1257,7 @@ function writePaper(c){
 
   const kw = [...new Set([...(c.model ? ["computational modeling"] : []), c.mod.np, c.mech, c.fig === "crf" ? "contrast response function" : c.feature + " tuning", c.mri ? (c.mk === "eegfmri" ? "EEG-fMRI" : c.mk === "pupil" ? "pupillometry" : "fMRI") : "psychophysics", c.area.replace(/^the /,"")])];
 
-  let h = `<div class="cite-line"><b>${c.journal}</b><span>${c.year}</span><span>${c.vol}: ${c.pages}</span></div>
-<h2>${c.title}</h2>
-<p class="authors">${authorsHtml}</p>
-<ol class="affs">${affs.map((x,i)=>`<li><sup>${i+1}</sup> ${x}</li>`).join("")}</ol>
-<div class="dates"><span>Received ${date(recM, recY)}</span><span>Accepted ${date(accM, accY)}</span></div>
-<p class="sec">Abstract</p><p class="abstract">${abstract}</p>${sig}
-<div class="lay"><p class="sec">Lay summary</p><p>${r.pick(ANALOGY[c.effect])}</p></div>
-<p class="sec">Keywords</p><ul class="kw">${kw.map(k=>`<li>${k}</li>`).join("")}</ul>
-<div class="article">`;
+  let h = headHTML(c, abstract, sig, kw);
 
   // Introduction
   h += sec("intro","Introduction") + introText(c).map(p=>`<p>${p}</p>`).join("");
@@ -1092,7 +1268,8 @@ function writePaper(c){
   h += sec("methods","Materials and methods");
   h += `<h4>Participants</h4><p>${n} observers (${fem} female; aged ${ageLo}–${ageHi} years) with normal or corrected-to-normal vision took part. ${c.mri ? "All were screened for MRI safety." : (r.f()<0.5 ? "One observer was an author (S.L.); the rest were naive to the purpose of the study." : "All were naive to the purpose of the study.")} Procedures were approved by the ${irb} Institutional Review Board, and all observers gave written informed consent.</p>`;
   h += `<h4>Apparatus and stimuli</h4><p>Stimuli were generated in MATLAB with Psychtoolbox${cite(c,"brainard1997")} and ${c.mri ? "back-projected onto a screen at the rear of the bore (1920 × 1080, 120 Hz), viewed through a mirror mounted on the head coil" : "presented on a gamma-corrected CRT monitor (1024 × 768, 100 Hz) at a viewing distance of 57 cm, with head position stabilized by a chin rest"}. ${stimulusText(c)} The background was held at mean luminance (${r.int(38,60)} cd/m²) throughout.</p>`;
-  h += `<h4>Design and procedure</h4><p>${procedureText(c)} ${c.mri ? `Each run lasted ${r.int(5,7)} min and contained ${r.int(14,28)} stimulus blocks of 12 s separated by jittered 10–14 s blank intervals. Observers completed ${r.int(8,14)} runs across two sessions.` : `Contrast discrimination thresholds were estimated with interleaved QUEST staircases${cite(c,"watson1983")}, ${r.int(4,8)} staircases per condition per session.`}${c.ptype === "model" ? "" : " The design is shown in Figure 1."}</p>`;
+  const runText = c.pcrf ? designPCRF(c) : c.adapt ? `Each run began with 60 s of adaptation to the 16% contrast. Stimuli of each of the nine contrasts were then shown for 4 s, interleaved with top-up adaptation (5–12 s) that held the adapted state; trial timing and order were optimized with optseq2${cite(c,"dale1999")}. Observers completed ${figRng(c, 92).int(18, 24)} runs across two sessions.` : (c.k === "sleep" && c.sleep !== "REM sleep") ? `The run contained 128 stimulation trials (64 high-, 64 low-intensity) interspersed with 128 baseline trials.` : `Each run lasted ${r.int(5,7)} min and contained ${r.int(14,28)} stimulus blocks of 12 s separated by jittered 10–14 s blank intervals. Observers completed ${r.int(8,14)} runs across two sessions.`;
+  h += `<h4>Design and procedure</h4><p>${c.pcrf ? "" : procedureText(c) + " "}${c.mri ? runText : `Contrast discrimination thresholds were estimated with interleaved QUEST staircases${cite(c,"watson1983")}, ${r.int(4,8)} staircases per condition per session.`}${c.ptype === "model" ? "" : " The design is shown in Figure 1."}</p>`;
   if (c.ptype === "model") h += `<h4>Computational model</h4><p>We modeled population responses with a normalization model (Fig. 1) in which the stimulus drive, E(x, θ), is multiplied by ${ATT.includes(c.k) ? "an attention" : "a modulation"} field, A(x, θ), and divided by a suppressive drive, S, computed by pooling the modulated drive over space and ${c.fig === "tuning" ? c.feature : "orientation"}${cite(c, "reynolds2009", "carandini2012")}. Free parameters (the width and gain of A, the width of the suppressive pool and the semi-saturation constant σ) were fit to each observer's data by minimizing squared error. We verified on simulated data that the fitting procedure recovered known parameters.</p>`;
   h += fig("design", designCaption(c));
   if (c.mri){
@@ -1100,13 +1277,16 @@ function writePaper(c){
     h += `<h4>MRI acquisition</h4><p>Data were acquired on a ${seven ? "Siemens 7T scanner with a 32-channel head coil" : "Siemens Prisma 3T scanner with a 64-channel head coil"} (TR = ${seven ? "1.5" : "2"} s, TE = ${seven ? r.int(20,25) : r.int(28,32)} ms, ${seven ? "1.2" : "2"}-mm isotropic voxels, multiband factor ${r.pick([2,3,4])}). A T1-weighted MPRAGE (1-mm isotropic) was collected for cortical surface reconstruction in FreeSurfer${cite(c,"fischl2012")}. ${c.mk === "eegfmri" ? "EEG was recorded simultaneously from a 64-channel MR-compatible cap, and each 30-s epoch was scored for sleep stage according to AASM criteria. " : ""}${c.mk === "pupil" ? "Pupil diameter was recorded at 1 kHz with an MR-compatible EyeLink 1000 Plus. " : ""}Eye position was monitored throughout.</p>`;
     h += `<h4>Regions of interest</h4><p>${S.rois.filter(x=>/^V|hV/.test(x)).join(", ")} were defined from a separate retinotopic mapping session using population receptive field (pRF) modeling${cite(c,"dumoulin2008")}, cross-checked against an anatomical template${cite(c,"benson2014")}. ${/LGN|Pulvinar|SC/.test(S.rois[0]) ? `The ${S.rois[0]} was localized with a separate flickering-checkerboard localizer. ` : ""}Voxels were restricted to those whose pRFs fell within the stimulus aperture.</p>`;
   }
-  h += `<h4>Analysis and modeling</h4><p>${c.mri ? `Each voxel's time series was modeled with a general linear model using a canonical hemodynamic response${cite(c,"boynton1996")}, and response amplitudes were averaged within each region of interest.` : `Thresholds were converted to contrast response functions with a population-coding linking model${cite(c,"pestilli2009")}.`} ${c.fig === "crf" ? "Contrast response functions were fit with a Naka–Rushton function:" : `Population tuning was fit with a Gaussian${c.axis.kind === "log2" ? " in log₂ units" : ""}:`}</p>`;
+  const pSFT = c.fig === "tuning" && c.feature === "spatial frequency" && c.mri && c.era === "i";
+  h += `<h4>Analysis and modeling</h4><p>${c.mri ? (c.adapt ? `Each voxel's response to each contrast was deconvolved with a finite impulse response model (25 one-second time points after stimulus onset) and averaged over a 6–12 s window, yielding a voxel-wise contrast response function. Only voxels whose pRFs fell within the stimulus and whose fits explained the most variance (top 30%) were retained.` : pSFT ? `Population spatial frequency tuning was estimated voxel by voxel: the spatial frequency time series was passed through a log-Gaussian tuning function, convolved with a gamma hemodynamic response, and fit to the BOLD time series, starting from the best of a coarse and then a fine grid search${cite(c,"aghajari2020")}. Voxels with R² below 10%, or peaks outside the sampled range, were excluded.` : `Each voxel's time series was modeled with a general linear model using a canonical hemodynamic response${cite(c,"boynton1996")}, and response amplitudes were averaged within each region of interest.`) : `Thresholds were converted to contrast response functions with a population-coding linking model${cite(c,"pestilli2009")}.`} ${c.fig === "crf" ? "Contrast response functions were fit with a Naka–Rushton function:" : `Population tuning was fit with a Gaussian${c.axis.kind === "log2" ? " in log₂ units" : ""}:`}</p>`;
   h += c.fig === "crf"
     ? `<div class="eq"><span class="m">R(c) = R<sub>max</sub> · c<sup>n</sup> / (c<sup>n</sup> + C<sub>50</sub><sup>n</sup>) + b</span><span class="no">(1)</span></div>`
     : `<div class="eq"><span class="m">R(x) = A · exp(−(x − μ)² / 2σ²) + b</span><span class="no">(1)</span></div>`;
   h += `<p>where ${c.fig === "crf" ? "R<sub>max</sub> is the maximum response, C<sub>50</sub> the semi-saturation contrast, <i>n</i> the exponent and <i>b</i> the baseline" : "<i>A</i> is the amplitude, μ the preferred value, σ the width and <i>b</i> the baseline; bandwidth is reported as the full width at half maximum (FWHM = 2.355σ)"}. To ask which computation best explained the data, we fit ${c.models.length} variants of the normalization model of attention${cite(c,"reynolds2009")}:</p>`;
   h += `<div class="eq"><span class="m">R(x, θ) = A(x, θ) · E(x, θ) / (σ + S[A · E](x, θ))</span><span class="no">(2)</span></div>`;
   h += `<p>in which ${c.mod.np} acted on the attention field <i>A</i> through different routes (${c.models.join(", ")}). Models were compared with the Akaike information criterion. Parameters were compared between conditions with paired <i>t</i> tests, and evidence for the null was quantified with Bayes factors${cite(c,"rouder2009")}. Differences across ${c.roiWord === "region" ? "regions" : "eccentricities"} were tested with a one-way repeated-measures ANOVA.</p>`;
+  if (c.pcrf) h += `<h4>Model-based pCRF estimation</h4><p>Rather than summarizing responses to each contrast, we fit the Naka–Rushton parameters directly to each voxel's entire BOLD time series${cite(c,"dumoulin2008","aghajari2020")}. The contrast time series was passed through Eq. 1 to predict a neural response, which was convolved with a hemodynamic impulse response function estimated jointly across contrasts (a difference of two gamma functions with a free shape <i>p</i> and undershoot weight <i>w</i>) and offset by a constant:</p><div class="eq"><span class="m">BOLD(t) = R(c(t)) ∗ h(t; p, w) + β</span><span class="no">(3)</span></div><p>Parameters were found with fmincon. Predictive power was assessed with leave-one-run-out cross-validated R², and against a null in which the contrast order was shuffled within runs (100 iterations).</p>`;
+  else if (c.mbm) h += `<h4>Model-based estimation</h4><p>Rather than averaging responses within conditions, we fit a parametric model of ${c.pthing} directly to each voxel's BOLD time series, convolving the predicted neural response with a voxel-specific hemodynamic impulse response function and assessing fits with leave-one-run-out cross-validation.</p>`;
 
   // Results
   planFigures(c);
@@ -1120,11 +1300,12 @@ function writePaper(c){
     att:`Observers followed the task instructions. Accuracy was higher for ${a} than ${b} targets (${accA.toFixed(1)}% vs. ${accB.toFixed(1)}%; ${mcStat}), confirming that attention was deployed as intended.`,
     aro:`Pupil diameter, an index of arousal, was larger in the ${a} than the ${b} condition (${pupA.toFixed(2)} vs. ${pupB.toFixed(2)} mm; ${mcStat}), confirming that the manipulation was effective.`,
     learning:`Training was effective: discrimination thresholds at the trained orientation fell from ${r.num(3.5,5).toFixed(1)}° to ${r.num(1.6,2.6).toFixed(1)}° over five days (${mcStat}), with little transfer to the untrained orientation.`,
-    sleep:`Observers reached stable N2 sleep in ${r.int(55,80)}% of runs. We retained ${r.int(140,320)} artifact-free stimulus epochs per observer in each state.`,
+    sleep:(q => c.sleep === "quiet wakefulness" ? `Observers remained in quiet wakefulness for ${q.int(55, 80)}% of the run. We retained ${q.int(140, 320)} artifact-free stimulus epochs per observer.` : `Scored in 30-s epochs from the EEG${cite(c,"iber2007")}, observers spent on average ${q.w}% of the run awake, ${q.n1}% in N1 and ${q.n2}% in N2${c.sleep === "REM sleep" ? `, and ${q.rem}% in REM` : ""}. Breathing-task presses fell from ${q.b0.toFixed(1)} per minute in wakefulness to ${q.b1.toFixed(1)} in N1 and ${q.b2.toFixed(1)} in N2, so EEG-defined sleep was accompanied by behavioral unresponsiveness. Trials containing an EEG or behavioral arousal were excluded.`)(Object.assign(figRng(c, 93), (() => { const q = figRng(c, 94), w = q.int(38, 52), n1 = q.int(26, 36), rem = q.int(6, 12); return {w, n1, rem, n2:100 - w - n1 - (c.sleep === "REM sleep" ? rem : 0) - q.int(1, 4), b0:q.num(13, 18), b1:q.num(6, 9), b2:q.num(0.4, 1.4)}; })())),
+    xm:(q => `Observers detected ${q.acc.toFixed(1)}% of fixation color changes. Eye position did not differ across ${a}, ${b} and stationary trials, during either adaptation or stimulation (horizontal deviation ${q.h.toFixed(2)}°, <i>F</i>(2, ${2*(n - 2)}) = ${q.F1.toFixed(2)}, <i>p</i> = ${q.p1.toFixed(2)}; vertical, <i>F</i>(2, ${2*(n - 2)}) = ${q.F2.toFixed(2)}, <i>p</i> = ${q.p2.toFixed(2)}), so any effect of congruence cannot be attributed to where observers looked.`)((() => { const q = figRng(c, 95); return {acc:q.num(93, 98.5), h:q.num(0.18, 0.3), F1:q.num(0.02, 0.4), p1:q.num(0.68, 0.98), F2:q.num(0.05, 0.6), p2:q.num(0.55, 0.95)}; })()),
     gen:`The manipulation was effective: performance on the concurrent task differed between the ${a} and ${b} conditions (${mcStat}).`
   };
-  const mcKey = ATT.includes(c.k) || c.k === "reward" || c.k === "expectation" ? "att" : ARO.includes(c.k) ? "aro" : c.k === "learning" ? "learning" : (c.k === "sleep" || c.k === "eyes") ? "sleep" : "gen";
-  h += `<h4>${mcKey === "sleep" ? "Sleep staging" : "Manipulation check"}</h4><p>${mcText[mcKey]}</p>`;
+  const mcKey = ATT.includes(c.k) || c.k === "reward" || c.k === "expectation" ? "att" : ARO.includes(c.k) ? "aro" : c.k === "learning" ? "learning" : (c.k === "sleep" || c.k === "eyes") ? "sleep" : c.k === "crossmodal" ? "xm" : "gen";
+  h += `<h4>${mcKey === "sleep" ? "Sleep staging" : mcKey === "xm" ? "Fixation and task" : "Manipulation check"}</h4><p>${mcText[mcKey]}</p>`;
 
   // main effect
   const pool = c.mri ? `Pooled across ${S.rois.slice(0,3).join(", ").replace(/, ([^,]*)$/," and $1")}` : "Averaged across eccentricities";
@@ -1165,6 +1346,8 @@ function writePaper(c){
   else if (c.f4){ const vt = variantText(c.f4, c, 4); h += `<h4>${vt.h}</h4><p>${vt.p}</p>` + fig(c.f4, `<b>Figure 4.</b> ${vt.cap}`); }
   c.extras.forEach((t, i) => { const vt = variantText(t, c, 5 + i); if (vt) h += `<h4>${vt.h}</h4><p>${vt.p}</p>` + fig(t, `<b>Figure ${5 + i}.</b> ${vt.cap}`); });
 
+  if (c.pcrf) h += pcrfResults(c);
+  if (c.k === "sleep" && c.effect === "invert" && c.sleep !== "quiet wakefulness") h += sleepControls(c);
   const fixA = r.num(0.18,0.42), fixD = r.num(-0.03,0.03), fixT = r.num(0.1,1.4), fixP = ibeta((n-1)/((n-1)+fixT*fixT),(n-1)/2,0.5);
   h += `<h4>Eye movements</h4><p>Fixation was stable and did not differ between conditions (mean deviation ${fixA.toFixed(2)}° vs. ${(fixA+fixD).toFixed(2)}°; <i>t</i>(${n-1}) = ${fixT.toFixed(2)}, ${fmtP(fixP)}), so the effects above cannot be attributed to differences in where observers looked.</p>`;
 
@@ -1183,6 +1366,9 @@ function writePaper(c){
     gainTuning:`Multiplicative scaling with preserved bandwidth mirrors classic single-unit results${cite(c,"mcadams1999")} and our observation that attention preserves the selectivity of feature-tuned normalization${cite(c,"klimova2023")}.`
   }[c.effect];
   h += `<p>${rel}</p>`;
+  if (c.k === "crossmodal"){ const x = c.xm;
+    h += `<p>How do ${x.sense} signals reach early visual cortex? Anatomical work in primates points to direct projections from ${x.src}, to feedback from multisensory regions such as ${x.hub}, and to subcortical routes through the superior colliculus, whose neurons combine inputs across the senses${cite(c,"meredith1986")}. In a normalization framework, ${x.noun} could act as a modulatory field that multiplies the stimulus drive before division by the suppressive pool. Congruent ${x.noun} then amplifies weak inputs, producing contrast gain, while the larger suppressive drive it recruits compresses responses at high contrast${cite(c,"reynolds2009")}. That a slight reduction of R<sub>max</sub> accompanied the leftward shift fits the principle of inverse effectiveness, in which multisensory enhancement is strongest for weak inputs${cite(c,"meredith1986")}.</p>`;
+    h += `<p>Could attention explain the effect? Motion direction was never task relevant, so voluntary feature-based selection is unlikely. Exogenous capture is also hard to reconcile with the data, because the ${a} and ${b} conditions were built from physically identical ${x.sense} and visual inputs. What remains possible is that congruence makes the visual motion more salient and draws attention to it, but that would be a consequence of crossmodal interaction, not an alternative to it.</p>`; }
   h += `<p>Within the normalization framework${cite(c,"carandini2012")}, our results suggest that ${c.mod.np} acts on ${c.locus}. ${c.locus === "the suppressive pool" ? "Changing the pool rather than the drive predicts that the effect should depend on stimulus size and surround, which can be tested directly." : "Acting on the drive predicts that the effect should be largely independent of the surround, which can be tested by varying stimulus size."} ${c.fig === "crf" ? "Such tests would also clarify whether the same computation operates across visual areas." : `Such tests would also clarify whether the same computation shapes tuning for features other than ${c.feature}.`}</p>`;
   h += `<p>Several limitations deserve mention. ${c.mri ? "BOLD signals pool across large populations with heterogeneous tuning, so a change in the population response can arise from different changes at the level of single neurons." : "Inferring neural response functions from behavior relies on a linking model, and other linking assumptions could yield different parameter estimates."} Our sample of ${n} observers was adequate to detect the main effect but limits our ability to characterize individual differences, which can be substantial${cite(c,"pan2025")}. ${ARO.includes(c.k) ? "Finally, arousal manipulations inevitably affect attention as well, and our design cannot fully separate the two." : ATT.includes(c.k) ? "Finally, attention may also raise arousal, and our design cannot fully separate the two." : "Finally, we tested a single stimulus configuration, and the effect may differ for other stimuli."}</p>`;
   h += `<p>In summary, ${c.mod.np} ${HEADLINE[c.effect]} in ${c.area}, consistent with a ${c.mech} account. ${c.caffeine ? "" : ""}</p>`;
@@ -1293,13 +1479,16 @@ const $ = id => document.getElementById(id);
 
 
 /* ---------- Stimuli and Figure 1 (generative, from the lab's papers) ---------- */
-const MODEL_SRC = [46, 20, 1, 8, 4, 38];
+const MODEL_SRC = [46, 20, 8, 38];
 function chooseStim(c, r){
   const k = c.k, t = c.title.toLowerCase(), opts = [];
+  if (k === "sleep") return Object.assign({type:"flicker"}, {sf:2, ecc:5, inner:1, outer:8, hz:7, ori:0, ori2:0, cyc:4, seed:r.int(1, 1e9)});
   if (c.fig === "tuning" && c.feature === "numerosity") opts.push(["dots", 10]);
   else if (c.fig === "tuning" && c.feature === "motion direction") opts.push(["rdk", 10]);
   else {
-    if (k === "sleep" || k === "eyes") opts.push(["checker", 10]);
+    if (k === "sleep") opts.push(["flicker", 14]);
+    if (k === "eyes") opts.push(["checker", 10]);
+    if (c.adapt) opts.push(["rings", 16]);
     if (/rivalry|awareness|invisible|dichoptic/.test(t)) opts.push(["dichoptic", 12]);
     if (/tuned|surround/.test(c.mech)) opts.push(["centsurr", 4]);
     if (k === "feature") opts.push(["plaid", 5]);
@@ -1313,7 +1502,9 @@ function chooseStim(c, r){
 function chooseLayout(c, r){
   if (c.stim.type === "dichoptic") return "dichoptic";
   if (!c.mri) return "cascade";
-  const o = [["block", 4], ["cascade", 2]]; if (c.fig === "crf" && c.stim.type !== "checker") o.push(["contrastSeq", 4]);
+  if (c.adapt) return "contrastSeq";
+  if (c.stim.type === "flicker") return "block";
+  const o = [["block", 4], ["cascade", 2]]; if (c.fig === "crf" && !["checker", "flicker"].includes(c.stim.type)) o.push(["contrastSeq", 4]);
   return r.wpick(o);
 }
 const STIM_DESC = {
@@ -1324,9 +1515,11 @@ const STIM_DESC = {
   centsurr: st => `Stimuli consisted of a central grating (${(1 + st.inner).toFixed(1)}° radius, ${st.sf} cycles/°) surrounded by an annular grating extending to ${st.outer}°, whose orientation differed from the center by 0° to 90°.`,
   plaid: st => `Stimuli were two superimposed, orthogonal gratings (${st.sf} cycles/°) forming a plaid, presented in an annulus from ${st.inner}° to ${st.outer}° of eccentricity.`,
   checker: st => `Stimuli were full-field radial checkerboards, contrast-reversing at ${st.hz} Hz.`,
+  flicker: st => `Stimuli were full-field (17°) luminance flicker with no spatial contrast, modulating around the mean at 7 Hz (14 reversals per second), with modulation depth ramped on and off over 2 s.`,
+  rings: st => `Stimuli were rings of grating apertures scaled for cortical magnification.`,
   dichoptic: st => `Orthogonal gratings (${st.sf} cycles/°, ±45°) were presented separately to the two eyes through a mirror stereoscope, each within a ${(1.5 + st.inner).toFixed(1)}° aperture surrounded by a fusion frame.`
 };
-const STIM_SHORT = {gabor:"Gabor patches", annulus:"an annular counterphase grating", radial:"radially oriented gratings scaled for cortical magnification", noise:"band-pass filtered noise", centsurr:"a center grating with an orientation-varying surround", plaid:"a plaid of two orthogonal gratings", checker:"a flickering radial checkerboard", dots:"a dot array", rdk:"a random-dot kinematogram", dichoptic:"orthogonal gratings shown to the two eyes"};
+const STIM_SHORT = {flicker:"full-field luminance flicker, seen through closed eyelids", rings:"rings of grating apertures scaled for cortical magnification", gabor:"Gabor patches", annulus:"an annular counterphase grating", radial:"radially oriented gratings scaled for cortical magnification", noise:"band-pass filtered noise", centsurr:"a center grating with an orientation-varying surround", plaid:"a plaid of two orthogonal gratings", checker:"a flickering radial checkerboard", dots:"a dot array", rdk:"a random-dot kinematogram", dichoptic:"orthogonal gratings shown to the two eyes"};
 
 function bandNoise(S, cyc, r){
   const lp = N => { const grid = [...Array((N + 1)*(N + 1))].map(() => r.norm(0, 1)), out = new Float32Array(S*S);
@@ -1366,6 +1559,10 @@ function stimCanvas(st, S, override){
       case "noise": v = noise[y*S + x]*win(rad, 0.18, 0.96); break;
       case "centsurr": v = grat(nx, ny, s.ori, s.cyc*1.4)*(1 - sm(0.3, 0.34, rad)) + grat(nx, ny, s.ori2, s.cyc*1.4)*win(rad, 0.44, 0.96); break;
       case "checker": v = Math.sign(Math.sin(12*th)*Math.sin(9*Math.log(Math.max(rad, 0.05))))*win(rad, 0.08, 0.98)*0.95; break;
+      case "flicker": v = 0.92*(x < S*0.5 ? 1 : -1); break;
+      case "rings": { const E = [0.12, 0.2, 0.33, 0.53, 0.8], AR = [0.04, 0.058, 0.088, 0.13, 0.19];
+        for (let k = 0; k < 5; k++){ const off = (k % 2)*Math.PI/8, a = off + Math.round((th - off)/(Math.PI/4))*(Math.PI/4), cx = E[k]*Math.cos(a), cy = E[k]*Math.sin(a), d2 = (nx - cx)**2 + (ny - cy)**2;
+          if (d2 < (AR[k]*1.5)**2) v += Math.sin(2*Math.PI*(0.8/AR[k])*(nx - cx))*Math.exp(-d2/(2*(AR[k]*0.5)**2)); } break; }
     }
     const i = (y*S + x)*4, L = 128 + 120*v*(s.contrast ?? 1);
     img.data[i] = img.data[i + 1] = img.data[i + 2] = L; img.data[i + 3] = 255;
@@ -1543,7 +1740,7 @@ function drawDesign(cv, c){
   g.drawImage(stimCanvas(st, Math.round(A*2)), ax, 30, A, A);
   g.strokeStyle = LS.ink; g.lineWidth = 1; g.beginPath(); g.moveTo(ax, 30 + A + 10); g.lineTo(ax + A, 30 + A + 10); g.moveTo(ax, 30 + A + 6); g.lineTo(ax, 30 + A + 14); g.moveTo(ax + A, 30 + A + 6); g.lineTo(ax + A, 30 + A + 14); g.stroke();
   g.fillStyle = LS.ink; g.font = F(10.5, true); g.textAlign = "center"; g.textBaseline = "top";
-  g.fillText(st.type === "gabor" ? `${(2*(0.6 + st.sf*0.05)*3).toFixed(1)}°` : st.type === "checker" ? "full field" : `${(2*st.outer).toFixed(0)}°`, ax + A/2, 30 + A + 16);
+  g.fillText(st.type === "gabor" ? `${(2*(0.6 + st.sf*0.05)*3).toFixed(1)}°` : (st.type === "checker" || st.type === "flicker") ? "full field" : st.type === "rings" ? "18.8°" : `${(2*st.outer).toFixed(0)}°`, ax + A/2, 30 + A + 16);
   panelLetter(g, "b", narrow ? 6 : bx - 26, narrow ? by - 22 : 4);
   if (c.layout === "block") drawBlock(g, bx, by, bw, c, st, r);
   else if (c.layout === "contrastSeq") drawContrastSeq(g, bx, by, bw, c, st, r);
@@ -1580,9 +1777,9 @@ let FS = {pal:"house", axis:"offset", italic:true, upper:false, shape:"circle", 
 function chooseStyle(c){
   const r = figRng(c, 50), e = c.era;
   const pal = e === "g" ? r.wpick([["mono", 7], ["house", 1]]) : e === "p" ? r.wpick([["mono", 3], ["house", 4], ["navy", 1]]) : r.wpick([["house", 6], ["navy", 2]]);
-  const triOK = pal !== "mono" && ((ATT.includes(c.k) && c.k !== "divided") || c.k === "cognitive");
-  const cName = ["transient", "sustained"].includes(c.k) ? "Neutral" : c.k === "cognitive" ? "No task" : "Attend fixation";
-  return {pal, cName, tri: triOK && r.f() < (e === "i" ? 0.35 : 0.15),
+  const triOK = pal !== "mono" && ((ATT.includes(c.k) && c.k !== "divided") || c.k === "cognitive" || c.k === "crossmodal");
+  const cName = ["transient", "sustained"].includes(c.k) ? "Neutral" : c.k === "cognitive" ? "No task" : c.k === "crossmodal" ? "Stationary" : "Attend fixation";
+  return {pal, cName, tri: triOK && r.f() < (c.k === "crossmodal" ? 0.75 : e === "i" ? 0.35 : 0.15),
     axis: e === "i" ? r.wpick([["offset", 8], ["L", 2]]) : e === "p" ? r.wpick([["L", 3], ["box", 2], ["offset", 1]]) : r.wpick([["box", 6], ["L", 2]]),
     italic: e === "i" ? r.f() < 0.8 : r.f() < 0.2, upper: e === "i" ? r.f() < 0.35 : r.f() < 0.6,
     shape: e === "i" ? r.wpick([["circle", 7], ["square", 1], ["diamond", 1]]) : r.wpick([["circle", 3], ["square", 2], ["triangle", 1]]),
@@ -1603,11 +1800,11 @@ function recolor(h, c){
 const VV = {scatter:[["single", 4], ["perROI", 3], ["twoParam", 3]], bars:[["pairs", 3], ["dots", 3], ["slope", 3], ["ami", 2]], ecc:[["binned", 3], ["voxel", 4], ["perROI", 3]],
   voxels:[["single", 5], ["perROI", 4]], afield:[["1D", 3], ["map", 4], ["rois", 3]], tunednorm:[["lines", 5], ["bars", 4]], pupil:[["timecourse", 4], ["luminance", 3], ["corr", 3]],
   appearance:[["match", 4], ["pse", 5]], rivalry:[["hist", 4], ["trace", 4]], psychometric:[["weibull", 4], ["tvc", 5]], aic:[["bars", 3], ["matrix", 3], ["count", 3]],
-  recovery:[["single", 4], ["multi", 4]], population:[["curves", 4], ["bank", 3]], decoding:[["bars", 4], ["points", 3]]};
+  recovery:[["single", 4], ["multi", 4]], population:[["curves", 4], ["bank", 3]], decoding:[["bars", 4], ["points", 3]], statecourse:[["grid", 1]], deltabox:[["box", 1]], agree:[["scatter", 1]]};
 const FIGCOUNT = {"Nature Neuroscience":[3, 4], "Current Biology":[4, 5], "Neuron":[6, 8], "Journal of Neuroscience":[5, 8], "Journal of Neurophysiology":[5, 8], "Journal of Vision":[4, 7], "Vision Research":[4, 7],
   "Psychological Science":[3, 5], "Perception & Psychophysics":[4, 6], "Nature Communications":[5, 7], "Scientific Reports":[3, 5], "eLife":[6, 8], "PNAS":[4, 5], "Communications Biology":[4, 6],
   "NeuroImage":[5, 8], "Journal of Open Research Software":[3, 4], "Brain Structure & Function":[3, 5], "Annual Review of Vision Science":[3, 5]};
-const TEXTED = ["voxels", "ecc", "afield", "tunednorm", "pupil", "appearance", "rivalry", "psychometric", "decoding", "scaleinv", "heatmap", "population", "recovery"];
+const TEXTED = ["voxels", "ecc", "afield", "tunednorm", "pupil", "appearance", "rivalry", "psychometric", "decoding", "scaleinv", "heatmap", "population", "recovery", "statecourse", "deltabox", "agree"];
 const ratioOK = (c, key) => ["Rmax", "amp", "c50", "fwhm"].includes(key) || (key === "pref" && c.axis.kind === "log2");
 function planFigures(c){
   const r = figRng(c, 1), k = c.k, mri = c.mri, amiOK = ratioOK(c, c.sim.key) && ratioOK(c, c.sim.sec);
@@ -1620,9 +1817,14 @@ function planFigures(c){
   const f3 = [["scatter", 3], ["aic", 2]];
   if (mri){ if (amiOK) f3.push(["voxels", 3]); f3.push(["ecc", 3]); }
   if (mri && ATTN_LOC.includes(k)) f3.push(["afield", 4]);
-  if (/tuned|surround/.test(c.mech)) f3.push(["tunednorm", 4]);
+  if (/tuned|surround/.test(c.mech) && k !== "sleep") f3.push(["tunednorm", 4]);
   if (mri && (c.fig === "tuning" || c.era === "p")) f3.push(["decoding", 3]);
-  if (mri && c.fig === "tuning" && c.feature === "spatial frequency") f3.push(["scaleinv", 4]);
+  if (mri && c.fig === "tuning" && c.feature === "spatial frequency") f3.push(["scaleinv", c.si ? 40 : 4]);
+  if (mri && c.k === "sleep") f3.push(["statecourse", 30]);
+  if (mri && c.k === "eyes") f3.push(["statecourse", 6]);
+  if (c.k === "crossmodal") f3.push(["deltabox", 30]);
+  if (c.pcrf) f3.push(["agree", 40]);
+  if (k === "sleep" && mri){ f3.length = 0; f3.push(["statecourse", 10], ["scatter", 1]); }
   const f4 = [["bars", 3]];
   if (ARO.includes(k) || c.mk === "pupil") f4.push(["pupil", 5]);
   if (c.fig === "crf" && !mri && (ATT.includes(k) || k === "emotion")) f4.push(["appearance", 6]);
@@ -1792,9 +1994,57 @@ const VBUILD = {
     return {rois, A, B, st, above, feat:c.fig === "tuning" ? c.feature : "orientation", v:c.vv.decoding};
   },
   scaleinv(c, r){
-    const E = [1, 2, 4, 6, 8], P1 = r.num(2.6, 4.2), kexp = r.num(0.92, 1.05), bw = r.num(1.3, 1.8)/2.355;
-    const pref = E.map(e => P1*Math.pow(e, -kexp)), xs = []; for (let x = -2; x <= 4.001; x += 0.5) xs.push(x);
-    return {E, P1, kexp, bw, pref, xs, ys:E.map((e, i) => xs.map(x => Math.exp(-((x - Math.log2(pref[i]))**2)/(2*bw*bw)) + r.norm(0, 0.035)))};
+    // Wiecek et al. (2026): pRF size grows linearly with eccentricity, preferred SF falls logarithmically, and their product (cycles per RF) stays flat
+    const rois = ["V1", "V2", "V3"], sl = [r.num(0.06, 0.08), r.num(0.1, 0.13), r.num(0.12, 0.15)], ic = [r.num(0.25, 0.35), r.num(0.3, 0.42), r.num(0.38, 0.5)];
+    const cpf0 = [r.num(0.5, 0.6), r.num(0.38, 0.45), r.num(0.4, 0.47)], cpfS = [r.num(0.003, 0.015), r.num(0.008, 0.025), r.num(0.012, 0.035)];
+    const sets = rois.map((name, j) => { const nv = [160, 120, 80][j], ecc = [], size = [], pref = [], cpf = [];
+      for (let i = 0; i < nv; i++){ const e = 0.2 + 8.3*Math.pow(r.f(), 1.25), sz = Math.max(0.12, ic[j] + sl[j]*e + r.norm(0, 0.08 + 0.03*e)), cp = Math.max(0.08, cpf0[j] + cpfS[j]*e + r.norm(0, 0.12));
+        ecc.push(e); size.push(sz); cpf.push(cp); pref.push(Math.min(5.9, Math.max(0.4, cp/sz))); }
+      const fitLin = (xs, ys) => { const mx = mean(xs), my = mean(ys); let sxy = 0, sxx = 0; xs.forEach((x, i) => { sxy += (x - mx)*(ys[i] - my); sxx += (x - mx)**2; }); const b = sxy/sxx; return {b, a:my - b*mx}; };
+      return {name, ecc, size, pref, cpf, fs:fitLin(ecc, size), fp:fitLin(ecc.map(Math.log), pref), fc:fitLin(ecc, cpf), df:nv - 2}; });
+    return {sets, aicS:[r.num(1050, 1100), r.num(1230, 1290)], aicP:[r.num(2700, 2780), r.num(3250, 3330)], kw:[r.num(0.12, 0.4), r.num(0.15, 0.45)]};
+  },
+  statecourse(c, r){
+    const S = c.sim, rois = S.rois.slice(0, 4), sleep = c.k === "sleep";
+    const states = sleep ? (c.sleep === "REM sleep" ? ["Wake", "N2", "REM"] : c.sleep === "quiet wakefulness" ? ["Wake", "Quiet wake"] : ["Wake", "N1", "N2"]) : ["Eyes open", "Eyes shut"];
+    const inv = c.effect === "invert";
+    const amp = (si, j) => { const sub = /LGN|Pulvinar|SC/.test(rois[j]);
+      if (si === 0) return sub ? r.num(0.45, 0.7) : [0, r.num(0.7, 1), r.num(0.35, 0.6), r.num(-0.25, -0.08)][j];
+      return sub ? r.num(0.35, 0.6) : inv ? -r.num(0.45, 0.8)*[0, 1, 0.95, 0.85][j] : r.num(0.1, 0.3); };
+    const T = []; for (let t = -6; t <= 26; t++) T.push(t);
+    const shape = t => { const on = 1/(1 + Math.exp(-(t - 4.5)/1.1)), off = 1/(1 + Math.exp(-(t - 20.5)/1.4)); return on - off; };
+    const cells = states.map((st, si) => rois.map((roi, j) => { const A = amp(si, j), lo = 0.28 + r.f()*0.12, e = r.num(0.07, 0.12);
+      const hi = T.map(t => A*shape(t) + r.norm(0, 0.04)), low = T.map(t => A*lo*shape(t) + r.norm(0, 0.04));
+      return {A, hi, low, e, sig:T.map((t, k) => Math.abs(hi[k]) > 2.4*e && t >= 2 && t <= 22)}; }));
+    const ntr = states.map(() => [r.int(130, 320), r.int(130, 320)]);
+    return {states, rois, T, cells, ntr};
+  },
+  deltabox(c, r){
+    const S = c.sim, rois = S.rois.slice(0, 3), n = c.n, eff = c.effect;
+    const P = [["c50", "ΔC₅₀ (%)", eff === "contrastGain" ? r.num(3, 6) : r.num(0.5, 1.5), 5.5], ["Rmax", "ΔRₘₐₓ", eff === "responseGain" ? r.num(0.12, 0.25) : r.num(0.005, 0.025), 0.12], ["b", "Δb", r.num(-0.01, 0.01), 0.06]];
+    const params = P.map(([key, lab, m, sd]) => ({key, lab, sets:rois.map((roi, j) => {
+      const sc = [1.15, 0.9, 0.95][j], u = [...Array(n)].map(() => r.norm(0, sd*0.5));
+      const sgn = key === "c50" ? 1 : key === "Rmax" ? (eff === "responseGain" ? -1 : 1) : -1;
+      const cong = u.map(x => -sgn*m*sc + x + r.norm(0, sd*0.6)), inc = u.map(x => sgn*m*sc + x + r.norm(0, sd*0.6));
+      return {roi, cong, inc, st:pairedT(cong, inc)}; })}));
+    return {rois, params};
+  },
+  agree(c, r){
+    const S = c.sim, rois = S.rois.slice(0, 3), n = c.n;
+    const P = [["C₅₀ (%)", 8, 60, 0.7], ["Rₘₐₓ (%)", 0.6, 3.2, 0.9], ["n", 0.8, 3.2, 0.6]];
+    const params = P.map(([lab, lo, hi, k]) => ({lab, lo, hi, sets:rois.map((roi, j) => { const pts = [...Array(n)].map(() => { const x = lo + (hi - lo)*(0.25 + 0.5*r.f())*([1, 0.92, 0.85][j]); const y = x + (mean([lo, hi]) - x)*(1 - k) + r.norm(0, (hi - lo)*0.06); return [x, y]; });
+      return {roi, pts, mx:mean(pts.map(p => p[0])), my:mean(pts.map(p => p[1])), ex:sem(pts.map(p => p[0])), ey:sem(pts.map(p => p[1]))}; })}));
+    return {rois, params};
+  },
+  toolfit(c, r){
+    const T = 300, seq = [], tn = [], blocks = 6;
+    for (let b = 0; b < blocks; b++){ for (let t = 0; t < 10; t++) seq.push(null); for (let t = 0; t < 40; t++) seq.push(r.num(Math.log2(0.5), Math.log2(12))); }
+    const mu = r.num(0.3, 1.8), sg = r.num(0.9, 1.5), neural = seq.map(x => x === null ? 0 : Math.exp(-((x - mu)**2)/(2*sg*sg)));
+    const h = [...Array(20)].map((_, t) => { const tt = Math.max(0, t - 2.05)/1.08; return tt*tt*Math.exp(-tt)/(1.08*2); }), hs = h.reduce((a, b) => a + b, 0);
+    const pred = neural.map((_, t) => { let v = 0; for (let k = 0; k < h.length && k <= t; k++) v += neural[t - k]*h[k]/hs; return v*r.num(1.6, 1.8); });
+    const meas = pred.map(v => v + r.norm(0, 0.22));
+    const rois = ["V1", "V2", "V3"].map((name, j) => { const pts = []; for (let i = 0; i < 70; i++){ const e = 0.3 + 8*Math.pow(r.f(), 1.2); pts.push([e, Math.max(0.4, [2.6, 2.1, 1.7][j] - [0.58, 0.47, 0.34][j]*Math.log(e) + r.norm(0, 0.35))]); } return {name, pts}; });
+    return {seq, pred, meas, rois, mu};
   },
   heatmap(c, r){
     const N = 36, val = new Float32Array(N*N), j1 = r.num(0, 6.28), j2 = r.num(0, 6.28);
@@ -1818,7 +2068,7 @@ const VBUILD = {
 /* ---------- Text and captions for each figure type ---------- */
 const S_KEYCITE = {c50:"vinke2022", pref:"aghajari2020", fwhm:"ramirez2025", Rmax:"vinke2022"};
 function variantText(type, c, N){
-  const d = c.vd[type] || {}, A = c.cA, B = c.cB, a = A.toLowerCase(), b = B.toLowerCase(), m = c.mod.np;
+  const d = c.vd[type] || {}, A = c.cA, B = c.cB, a = lcCond(A), b = lcCond(B), m = c.mod.np;
   switch (type){
     case "voxels": {
       const s0 = d.sets[0], sgn = d.sign < 0 ? "negatively" : "positively";
@@ -1880,9 +2130,21 @@ function variantText(type, c, N){
       const nAb = d.above.filter(q => q.p < .05 && q.t > 0).length, i0 = 0, mA = mean(d.A[i0]), mB = mean(d.B[i0]);
       return {h:`Decoding ${d.feat}`, p:`A linear classifier trained on multivoxel activity patterns discriminated two ${d.feat} values above chance (50%) in ${nAb === d.rois.length ? "every area" : `${nAb} of ${d.rois.length} areas`} (Fig. ${N}). In ${d.rois[i0]}, accuracy was ${c.effect === "null" ? "similar" : mA > mB ? "higher" : "lower"} in the ${a} than the ${b} condition (${mA.toFixed(1)}% vs. ${mB.toFixed(1)}%; ${fmtT(d.st[i0])})${cite(c, "ling2015", "jehee2012")}.`,
         cap:`Decoding accuracy for ${d.feat} in each area in the ${a} (${d.v === "points" ? "blue" : "dark"}) and ${b} (${d.v === "points" ? "red" : "light"}) conditions. Points show individual observers; the dashed line marks chance. Error bars represent ±1 SEM across observers. *<i>p</i> < .05, **<i>p</i> < .01, ***<i>p</i> < .001, paired <i>t</i> test.`}; }
-    case "scaleinv":
-      return {h:"Scale invariance", p:`Preferred spatial frequency fell from ${d.pref[0].toFixed(2)} cycles/° at 1° to ${d.pref[4].toFixed(2)} cycles/° at 8° eccentricity, close to inverse proportionality (exponent = −${d.kexp.toFixed(2)}; Fig. ${N}a). When spatial frequency was scaled by eccentricity, tuning curves from all eccentricities collapsed onto a single function (Fig. ${N}b), the signature of scale invariance${cite(c, "wiecek2026", "aghajari2020")}.`,
-        cap:`Scale invariance of spatial frequency tuning. <b>a</b>, Normalized population tuning at five eccentricities (light to dark: 1° to 8°). <b>b</b>, The same tuning functions plotted against spatial frequency multiplied by eccentricity.`};
+    case "scaleinv": {
+      const S3 = d.sets, f2 = x => x.toFixed(2), fmtB = (k) => S3.map(s => `${s.name}, β = ${f2(s[k].b)}`).join("; ");
+      return {h:"Cycles per receptive field", p:`As expected, pRF size grew linearly with eccentricity (${fmtB("fs")}; all <i>p</i> < .001; Fig. ${N}a)${cite(c, "dumoulin2008", "kay2013")}, while preferred spatial frequency fell logarithmically (${fmtB("fp")}; all <i>p</i> < .001; Fig. ${N}b)${cite(c, "aghajari2020")}. A linear model described pRF size better than a logarithmic one (AIC = ${d.aicS[0].toFixed(1)} vs. ${d.aicS[1].toFixed(1)}), and the reverse held for spatial frequency (AIC = ${d.aicP[0].toFixed(1)} vs. ${d.aicP[1].toFixed(1)}). To ask whether the two scale together, we defined a unitless metric, cycles per receptive field (CPF): preferred spatial frequency multiplied by pRF size. Under scale invariance, CPF should not change with eccentricity. It barely did (Fig. ${N}c): slopes were ${S3.map(s => f2(s.fc.b)).join(", ")} CPF per degree and intercepts ${S3.map(s => f2(s.fc.a)).join(", ")} CPF in ${S3.map(s => s.name).join(", ").replace(/, ([^,]*)$/, " and $1")}, and neither slope nor intercept differed across areas (Kruskal–Wallis, <i>p</i> = ${f2(d.kw[0])} and <i>p</i> = ${f2(d.kw[1])}). Spatial frequency preference is inversely proportional to receptive field size, a tenet of scale invariance${cite(c, "wiecek2026")}.`,
+        cap:`Scale invariance across V1–V3. <b>a</b>, pRF size as a function of eccentricity. Small points are voxels, colored by area; black points are medians within ten eccentricity bins (error bars, SEM across observers); lines are linear fits. <b>b</b>, Preferred spatial frequency as a function of eccentricity, with logarithmic fits. <b>c</b>, Cycles per receptive field (preferred spatial frequency × pRF size) as a function of eccentricity, with linear fits.`}; }
+    case "statecourse": {
+      const st = d.states, last = st.length - 1, inv = c.effect === "invert";
+      return {h:`Responses across ${c.k === "sleep" ? "sleep stages" : "eye states"}`, p:`We sorted stimulation trials by the ${c.k === "sleep" ? "sleep stage" : "eye state"} in which they occurred (Fig. ${N}). In ${st[0].toLowerCase() === "wake" ? "wakefulness" : st[0].toLowerCase()}, high-intensity stimulation activated the ${d.rois[0]}, V1 and V2${d.cells[0][3].A < 0 ? ", but slightly deactivated V3" : ""}. In ${st.slice(1).join(" and ")}, the ${d.rois[0]} kept responding as before, whereas ${inv ? "V1–V3 deactivated: the same stimulus that drove them in wakefulness now pushed them below baseline" : "cortical responses were attenuated"}. ${st.length > 2 ? `Responses did not differ between ${st[1]} and ${st[2]} in any region.` : ""}`,
+        cap:`Stimulus-evoked BOLD responses in ${nameList(d.rois)} (columns) during ${nameList(st.map(x => x === "Wake" ? "wakefulness" : /^[A-Z]\d|REM/.test(x) ? x : x.toLowerCase()))} (rows). Dark lines, high-intensity trials; light lines, low-intensity trials (${d.ntr.map((q, i) => `${st[i]}: ${q[0]} and ${q[1]} trials`).join("; ")}). Dashed lines mark stimulus onset and offset; gray bars mark time bins in which the high-intensity response differed from zero (<i>p</i> < .05, linear mixed-effects model with observer as a random effect, FDR corrected). Shading, ±1 SEM.`}; }
+    case "deltabox": {
+      const P0 = d.params[0], sig = P0.sets.filter(q => q.st.p < .05 && q.st.t < 0);
+      return {h:"Congruence shifts contrast gain", p:`To isolate the direction of crossmodal congruence, we expressed each parameter in the ${a} and ${b} conditions as a voxel-wise difference from the stationary condition (Fig. ${N}). ${c.effect === "contrastGain" ? `ΔC<sub>50</sub> was lower for ${a} than ${b} ${c.xm.noun} ${sig.length === P0.sets.length ? "in every area" : sig.length ? `in ${nameList(sig.map(q => q.roi))}` : "in direction, though not reliably"} (${P0.sets.map(q => `${q.roi}: ${fmtT(q.st)}`).join("; ")}). Relative to stationary ${c.xm.noun}, ${a} motion lowered C<sub>50</sub> and ${b} motion raised it by a similar amount: a bidirectional change in sensitivity.` : `The clearest change was in ΔR<sub>max</sub> (${d.params[1].sets.map(q => `${q.roi}: ${fmtT(q.st)}`).join("; ")}).`} ΔR<sub>max</sub> and Δ<i>b</i> showed no consistent differences across areas.`,
+        cap:`Effect of crossmodal direction congruence on contrast response parameters in ${nameList(d.rois)}. Voxel-wise differences from the stationary condition in C<sub>50</sub>, R<sub>max</sub> and baseline (<i>b</i>) for ${a} (blue) and ${b} (red) ${c.xm.noun}. Boxes show the interquartile range, the solid line the mean and the cross the median; dots are individual observers (<i>N</i> = ${c.n}). *<i>p</i> < .05, **<i>p</i> < .01, two-sided permutation-based paired <i>t</i> test.`}; }
+    case "agree":
+      return {h:"Agreement between methods", p:`For every parameter and area, observers' median estimates from the model-based pCRF lay close to those from deconvolution (Fig. ${N}), scattering around the identity line. The pCRF slightly compressed the range of C<sub>50</sub>, pulling extreme estimates toward the middle.`,
+        cap:`Contrast response parameters from deconvolution (abscissa) and model-based pCRF estimation (ordinate). Small points are observers; large points, group means for ${nameList(d.rois)} (error bars, ±1 SEM). The dashed line marks identity.`};
   }
   if (["heatmap", "population", "recovery"].includes(type)) return modelText(type, c, N);
   return null;
@@ -1902,7 +2164,7 @@ function modelText(type, c, N){
     cap:`Parameter recovery. Recovered versus true ${d.kd.name} for 60 simulated datasets. The dashed line marks perfect recovery.`};
 }
 function mainCaption(c, roiNames){
-  const A = c.cA, B = c.cB, a = A.toLowerCase(), b = B.toLowerCase(), v = c.v2, what = c.fig === "crf" ? "Contrast response functions" : `Population ${c.feature} tuning`, fitW = c.fig === "crf" ? "Naka–Rushton" : "Gaussian";
+  const A = c.cA, B = c.cB, a = lcCond(A), b = lcCond(B), v = c.v2, what = c.fig === "crf" ? "Contrast response functions" : `Population ${c.feature} tuning`, fitW = c.fig === "crf" ? "Naka–Rushton" : "Gaussian";
   const err = c.fs.err === "band" ? "Shaded bands" : "Error bars";
   const unit = c.roiWord === "region" ? "region" : "eccentricity";
   if (v.layout === "byCond") return `<b>Figure 2.</b> ${what} in the ${a} (<b>a</b>) and ${b} (<b>b</b>) conditions for each ${unit} (light to dark: ${roiNames}), with ${fitW} fits. <b>c</b>, Difference between conditions (${A} − ${B}) at each ${unit}. Error bars represent ±1 SEM across observers.`;
@@ -2442,20 +2704,102 @@ function drawDecoding(cv, c){
       else { g.fillStyle = col; g.fillRect(x - bw/2, ax.Y(m), bw, ax.Y(yr.lo) - ax.Y(m)); v.forEach(q => { g.beginPath(); g.arc(x + rj.num(-bw*0.3, bw*0.3), ax.Y(q), 1.7, 0, Math.PI*2); g.fillStyle = "#555555"; g.fill(); }); ebar(g, x, ax.Y(m - e), ax.Y(m + e), LS.ink); } });
     const st = stars(d.st[i].p); if (st){ g.fillStyle = LS.ink; g.font = F(12); g.textAlign = "center"; g.textBaseline = "bottom"; g.fillText(st, cx, ax.Y(Math.max(...d.A[i], ...d.B[i])) - 3); } });
 }
+function roiCol(j){ return [LS.blue, LS.red, LS.green || "#2e9a4f", LS.ink2][j % 4]; }
 function drawScaleInv(cv, c){
-  const d = c.vd.scaleinv, W0 = cv.clientWidth, narrow = W0 < 560, gap = 70, pw = narrow ? W0 - 110 : Math.min(300, (W0 - 100 - gap)/2), ph = Math.min(200, pw*0.72);
-  const H = narrow ? 2*(ph + 100) : ph + 112, {g} = plateSetup(cv, H), shade = i => mixHex(LS.blueLight, LS.blueDark, 0.1 + 0.9*i/(d.E.length - 1));
-  const panels = [["a", "Spatial frequency (cycles/°)", (x, i) => x], ["b", "Spatial frequency × eccentricity (cycles)", (x, i) => x + Math.log2(d.E[i])]];
-  panels.forEach(([L, lab, tf], pi) => {
-    const box = narrow ? {x:84, y:42 + pi*(ph + 100), w:pw, h:ph} : {x:(W0 - (2*pw + gap))/2 + 34 + pi*(pw + gap), y:42, w:pw, h:ph};
-    panelLetter(g, L, box.x - 60, box.y - 34);
-    const lo = pi === 0 ? -2 : -2, hi = pi === 0 ? 4 : 7, tk = pi === 0 ? [-2, 0, 2, 4] : [-2, 0, 2, 4, 6];
-    const ax = axes(g, box, linScale(lo, hi, tk, v => String(+Math.pow(2, v).toFixed(2))), linScale(0, 1.2, [0, 0.4, 0.8, 1.2], v => v.toFixed(1)), {xlabel:lab, ylabel:pi === 0 || narrow ? "Normalized response" : "", ylw:40});
-    d.E.forEach((e, i) => { const mu = Math.log2(d.pref[i]) + (pi ? Math.log2(e) : 0);
-      g.setLineDash([]); g.strokeStyle = shade(i); g.lineWidth = 2; g.beginPath(); for (let t = 0; t <= 120; t++){ const xv = lo + (hi - lo)*t/120, px = ax.X(xv), py = ax.Y(Math.exp(-((xv - mu)**2)/(2*d.bw*d.bw))); t ? g.lineTo(px, py) : g.moveTo(px, py); } g.stroke();
-      d.xs.forEach((x, k) => { const X = tf(x, i); if (X >= lo && X <= hi){ g.beginPath(); g.arc(ax.X(X), ax.Y(Math.max(0, d.ys[i][k])), 2.2, 0, Math.PI*2); g.fillStyle = shade(i); g.fill(); } }); });
-    if (pi === 0){ g.font = F(10, true); g.textAlign = "right"; g.textBaseline = "top"; d.E.forEach((e, i) => { g.fillStyle = shade(i); g.fillText(`${e}°`, box.x + box.w, box.y + 2 + i*12); }); }
+  const d = c.vd.scaleinv, W0 = cv.clientWidth, narrow = W0 < 640, gap = 62, pw = narrow ? Math.min(300, W0 - 110) : Math.min(210, (W0 - 90 - 2*gap)/3), ph = Math.min(180, pw*0.85);
+  const H = narrow ? 3*(ph + 96) : ph + 108, {g} = plateSetup(cv, H);
+  const P = [["a", "size", "pRF size (°)", [0, 3]], ["b", "pref", "Preferred SF (cpd)", [0, 6]], ["c", "cpf", "Cycles per RF", [0, 1.5]]];
+  const x0 = narrow ? (W0 - pw)/2 + 24 : (W0 - (3*pw + 2*gap))/2 + 30;
+  P.forEach(([L, key, ylab, yr], pi) => {
+    const box = narrow ? {x:x0, y:38 + pi*(ph + 96), w:pw, h:ph} : {x:x0 + pi*(pw + gap), y:38, w:pw, h:ph};
+    panelLetter(g, L, box.x - 56, box.y - 32);
+    const ys = linScale(yr[0], yr[1], key === "pref" ? [0, 2, 4, 6] : key === "size" ? [0, 1, 2, 3] : [0, 0.5, 1, 1.5], v => String(v));
+    const ax = axes(g, box, linScale(0, 9, [0, 3, 6, 9], v => String(v)), ys, {xlabel:"Eccentricity (°)", ylabel:ylab, ylw:36});
+    d.sets.forEach((s, j) => { const col = roiCol(j); g.globalAlpha = 0.28; g.fillStyle = col;
+      s.ecc.forEach((e, i) => { const v = s[key][i]; if (v <= yr[1]){ g.beginPath(); g.arc(ax.X(e), ax.Y(v), 1.5, 0, Math.PI*2); g.fill(); } });
+      g.globalAlpha = 1; const fit = key === "size" ? s.fs : key === "pref" ? s.fp : s.fc;
+      curve(g, e => key === "pref" ? fit.a + fit.b*Math.log(e) : fit.a + fit.b*e, 0.3, 8.6, ax.X, ax.Y, col, 2); });
+    const all = d.sets.flatMap(s => s.ecc.map((e, i) => [e, s[key][i]]));
+    for (let b = 0; b < 8; b++){ const lo = 0.2 + b*(8.3/8), hi = lo + 8.3/8, pts = all.filter(p => p[0] >= lo && p[0] < hi); if (pts.length < 4) continue;
+      const ys2 = pts.map(p => p[1]).sort((a2, b2) => a2 - b2), med = ys2[Math.floor(ys2.length/2)], e = sd(ys2)/Math.sqrt(8);
+      ebar(g, ax.X((lo + hi)/2), ax.Y(med - e), ax.Y(med + e), LS.ink); mk(g, ax.X((lo + hi)/2), ax.Y(med), 3.2, LS.ink, LS.ink); }
+    if (pi === 0){ g.font = F(10.5, true); g.textAlign = "left"; g.textBaseline = "top"; d.sets.forEach((s, j) => { g.fillStyle = roiCol(j); g.fillText(s.name, box.x + 6, box.y + 2 + j*13); }); }
   });
+}
+function drawStatecourse(cv, c){
+  const d = c.vd.statecourse, W0 = cv.clientWidth, nc = d.rois.length, nr = d.states.length, lab = 64;
+  const pw = Math.max(70, (W0 - lab - 30 - (nc - 1)*16)/nc), ph = Math.min(96, pw*0.72), H = 40 + nr*(ph + 44) + 40, {g} = plateSetup(cv, H);
+  const all = d.cells.flat().flatMap(q => q.hi), lo = Math.min(-0.4, ...all) - 0.1, hi = Math.max(0.6, ...all) + 0.1, rr = niceRange(lo, hi, 3);
+  d.states.forEach((st, si) => d.rois.forEach((roi, j) => {
+    const box = {x:lab + 20 + j*(pw + 16), y:30 + si*(ph + 44), w:pw, h:ph}, q = d.cells[si][j];
+    const ax = axes(g, box, linScale(-6, 26, [0, 16], v => String(v)), linScale(rr.lo, rr.hi, j === 0 ? ticksOf(rr) : [], v => fmtTick(v, rr.st)), {title:si === 0 ? roi : "", xlabel:si === nr - 1 ? "Time (s)" : "", ylabel:j === 0 ? "BOLD (%)" : "", ylw:32});
+    dashed(g, ax.X(0), box.y, ax.X(0), box.y + box.h); dashed(g, ax.X(16), box.y, ax.X(16), box.y + box.h); dashed(g, box.x, ax.Y(0), box.x + box.w, ax.Y(0), LS.gray);
+    q.sig.forEach((sg, k) => { if (sg){ g.fillStyle = "#9a9a9a"; g.fillRect(ax.X(d.T[k] - 0.5), box.y + box.h - 3, ax.X(d.T[k] + 0.5) - ax.X(d.T[k] - 0.5), 3); } });
+    [[q.low, LS.blueLight], [q.hi, LS.blueDark || LS.blue]].forEach(([ys, col]) => { g.globalAlpha = 0.18; g.fillStyle = col; g.beginPath();
+      d.T.forEach((t, k) => { const x = ax.X(t), y = ax.Y(ys[k] + q.e); k ? g.lineTo(x, y) : g.moveTo(x, y); }); for (let k = d.T.length - 1; k >= 0; k--) g.lineTo(ax.X(d.T[k]), ax.Y(ys[k] - q.e)); g.closePath(); g.fill(); g.globalAlpha = 1;
+      polyline(g, d.T, ys, ax.X, ax.Y, col, 1.8); });
+    if (j === 0){ g.save(); g.translate(14, box.y + box.h/2); g.rotate(-Math.PI/2); g.font = F(12, true, 500); g.fillStyle = LS.ink; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText(st, 0, 0); g.restore(); }
+  }));
+  legendAt(g, lab + 20, H - 34, [["High intensity", LS.blueDark || LS.blue], ["Low intensity", LS.blueLight]]);
+}
+function drawDeltabox(cv, c){
+  const d = c.vd.deltabox, W0 = cv.clientWidth, narrow = W0 < 600, np = d.params.length, gap = 58, rj = figRng(c, 74);
+  const pw = narrow ? Math.min(320, W0 - 100) : Math.min(230, (W0 - 80 - (np - 1)*gap)/np), ph = 170, H = narrow ? np*(ph + 84) + 38 : ph + 122, {g} = plateSetup(cv, H);
+  const x0 = narrow ? (W0 - pw)/2 + 20 : (W0 - (np*pw + (np - 1)*gap))/2 + 26, cols = [LS.blue, LS.red];
+  d.params.forEach((P, pi) => {
+    const box = narrow ? {x:x0, y:58 + pi*(ph + 84), w:pw, h:ph} : {x:x0 + pi*(pw + gap), y:58, w:pw, h:ph};
+    const all = P.sets.flatMap(s => s.cong.concat(s.inc)), rr = niceRange(Math.min(...all), Math.max(...all), 4), k = P.sets.length;
+    const ax = axes(g, box, {map:i => (i + 0.5)/k, ticks:P.sets.map((_, i) => i), fmt:i => P.sets[i].roi}, linScale(rr.lo, rr.hi, ticksOf(rr), v => fmtTick(v, rr.st)), {ylabel:P.lab, ylw:38});
+    dashed(g, box.x, ax.Y(0), box.x + box.w, ax.Y(0), LS.gray);
+    const bw = Math.min(22, box.w/k*0.28);
+    P.sets.forEach((s, i) => { [[s.cong, cols[0], -1], [s.inc, cols[1], 1]].forEach(([v, col, sg]) => {
+      const x = ax.X(i) + sg*(bw/2 + 3), q = v.slice().sort((a2, b2) => a2 - b2), qt = p => q[Math.min(q.length - 1, Math.floor(p*(q.length - 1) + 0.5))];
+      g.setLineDash([]); g.strokeStyle = col; g.lineWidth = 1.4; g.strokeRect(x - bw/2, ax.Y(qt(0.75)), bw, ax.Y(qt(0.25)) - ax.Y(qt(0.75)));
+      g.beginPath(); g.moveTo(x, ax.Y(qt(0.75))); g.lineTo(x, ax.Y(q[q.length - 1])); g.moveTo(x, ax.Y(qt(0.25))); g.lineTo(x, ax.Y(q[0])); g.stroke();
+      g.lineWidth = 2; g.beginPath(); g.moveTo(x - bw/2, ax.Y(mean(v))); g.lineTo(x + bw/2, ax.Y(mean(v))); g.stroke();
+      const my = ax.Y(qt(0.5)); g.lineWidth = 1; g.beginPath(); g.moveTo(x - 3, my); g.lineTo(x + 3, my); g.moveTo(x, my - 3); g.lineTo(x, my + 3); g.stroke();
+      v.forEach(y => { g.beginPath(); g.arc(x + rj.num(-bw*0.35, bw*0.35), ax.Y(y), 1.8, 0, Math.PI*2); g.fillStyle = col; g.globalAlpha = 0.55; g.fill(); g.globalAlpha = 1; }); });
+      const st = stars(s.st.p); if (st){ g.fillStyle = LS.ink; g.font = F(12); g.textAlign = "center"; g.textBaseline = "bottom"; g.fillText(st, ax.X(i), box.y + 2); } });
+    if (pi === 0) legendAt(g, box.x, 6, [[c.cA, cols[0]], [c.cB, cols[1]]]);
+  });
+}
+function drawAgree(cv, c){
+  const d = c.vd.agree, W0 = cv.clientWidth, narrow = W0 < 600, np = d.params.length, gap = 60;
+  const side = narrow ? Math.min(230, W0 - 110) : Math.min(190, (W0 - 80 - (np - 1)*gap)/np), H = narrow ? np*(side + 90) + 20 : side + 104, {g} = plateSetup(cv, H);
+  const x0 = narrow ? (W0 - side)/2 + 22 : (W0 - (np*side + (np - 1)*gap))/2 + 26;
+  d.params.forEach((P, pi) => {
+    const box = narrow ? {x:x0, y:40 + pi*(side + 90), w:side, h:side} : {x:x0 + pi*(side + gap), y:40, w:side, h:side};
+    const rr = niceRange(P.lo, P.hi, 4), sc = linScale(rr.lo, rr.hi, ticksOf(rr), v => fmtTick(v, rr.st));
+    const ax = axes(g, box, sc, sc, {xlabel:`Deconvolution ${P.lab}`, ylabel:`pCRF ${P.lab}`, ylw:36});
+    dashed(g, ax.X(rr.lo), ax.Y(rr.lo), ax.X(rr.hi), ax.Y(rr.hi));
+    P.sets.forEach((s, j) => { const col = roiCol(j); s.pts.forEach(p => { g.beginPath(); g.arc(ax.X(p[0]), ax.Y(p[1]), 2, 0, Math.PI*2); g.fillStyle = col; g.globalAlpha = 0.45; g.fill(); g.globalAlpha = 1; });
+      ebar(g, ax.X(s.mx), ax.Y(s.my - s.ey), ax.Y(s.my + s.ey), LS.ink); g.beginPath(); g.moveTo(ax.X(s.mx - s.ex), ax.Y(s.my)); g.lineTo(ax.X(s.mx + s.ex), ax.Y(s.my)); g.stroke(); mk(g, ax.X(s.mx), ax.Y(s.my), 5, col, LS.ink); });
+    if (pi === 0){ g.font = F(10.5, true); g.textAlign = "left"; g.textBaseline = "top"; P.sets.forEach((s, j) => { g.fillStyle = roiCol(j); g.fillText(s.roi, box.x + 6, box.y + 2 + j*13); }); }
+  });
+}
+function drawToolfit(cv, c){
+  const d = c.vd.toolfit, W0 = cv.clientWidth, narrow = W0 < 600, tw = W0 - 110, ph = 120, pw2 = narrow ? Math.min(300, W0 - 110) : Math.min(260, W0*0.4);
+  const H = 34 + ph + 80 + pw2*0.7 + 70, {g} = plateSetup(cv, H);
+  panelLetter(g, "a", 8, 6);
+  const box = {x:76, y:34, w:tw, h:ph}, all = d.meas.concat(d.pred), rr = niceRange(Math.min(...all), Math.max(...all), 3);
+  const ax = axes(g, box, linScale(0, d.pred.length, [0, 100, 200, 300], v => String(v)), linScale(rr.lo, rr.hi, ticksOf(rr), v => fmtTick(v, rr.st)), {xlabel:"Time (s)", ylabel:"BOLD (%)", ylw:34});
+  d.seq.forEach((x, t) => { if (x !== null){ g.fillStyle = "#ececec"; g.fillRect(ax.X(t), box.y, ax.X(t + 1) - ax.X(t) + 0.5, box.h); } });
+  pen(g, LS.ink2, 1); g.setLineDash([2, 2]); g.beginPath(); d.meas.forEach((v, t) => { t ? g.lineTo(ax.X(t), ax.Y(v)) : g.moveTo(ax.X(t), ax.Y(v)); }); g.stroke(); g.setLineDash([]);
+  polyline(g, d.meas.map((_, t) => t), d.pred, ax.X, ax.Y, LS.red, 2);
+  legendAt(g, box.x + box.w - 220, 2, [["Measured", LS.ink2]]); legendAt(g, box.x + box.w - 110, 2, [["Predicted", LS.red]]);
+  panelLetter(g, "b", 8, box.y + ph + 52);
+  const b2 = {x:(W0 - pw2)/2 + 20, y:box.y + ph + 80, w:pw2, h:pw2*0.7};
+  const ax2 = axes(g, b2, linScale(0, 9, [0, 3, 6, 9], v => String(v)), linScale(0, 5, [0, 1, 2, 3, 4, 5], v => String(v)), {xlabel:"pRF eccentricity (°)", ylabel:`${cap(c.tool.peak)} (${c.tool.short === "SF" ? "cpd" : "a.u."})`, ylw:34});
+  d.rois.forEach((s, j) => { g.fillStyle = roiCol(j); g.globalAlpha = 0.5; s.pts.forEach(p => { g.beginPath(); g.arc(ax2.X(p[0]), ax2.Y(Math.min(5, p[1])), 1.9, 0, Math.PI*2); g.fill(); }); g.globalAlpha = 1;
+    g.font = F(10.5, true); g.textAlign = "right"; g.textBaseline = "top"; g.fillText(s.name, b2.x + b2.w, b2.y + 2 + j*13); });
+}
+function drawStereo(cv, c){
+  const W0 = cv.clientWidth, s = Math.min(150, (W0 - 80)/2.4), H = 2*(s + 46) + 20, {g} = plateSetup(cv, H), st = Object.assign({}, c.stim, {type:c.hon.stim === "dot" ? "gabor" : c.hon.stim, contrast:c.hon.stim === "dot" ? 0 : 1});
+  const img = stimCanvas(st, Math.round(s*2)), gapX = s*0.12;
+  [[1, "Parallel fusion"], [-1, "Cross fusion"]].forEach(([sgn, lab], row) => { const y = 24 + row*(s + 46), xL = W0/2 - gapX/2 - s, xR = W0/2 + gapX/2;
+    [[xL, sgn], [xR, -sgn]].forEach(([x, dsp]) => { g.save(); g.beginPath(); g.rect(x, y, s, s); g.clip(); g.fillStyle = "#808080"; g.fillRect(x, y, s, s); g.drawImage(img, x + dsp*s*0.035 + s*0.15, y + s*0.15, s*0.7, s*0.7); g.restore();
+      g.strokeStyle = LS.ink; g.lineWidth = 1; g.strokeRect(x + .5, y + .5, s - 1, s - 1); g.fillStyle = "#000"; g.beginPath(); g.arc(x + s/2, y + s*0.06, 2.2, 0, Math.PI*2); g.fill(); });
+    g.font = F(10.5, true); g.fillStyle = LS.ink; g.textAlign = "center"; g.textBaseline = "top"; g.fillText(lab, W0/2, y + s + 8); });
 }
 function drawHeatmap(cv, c){
   const d = c.vd.heatmap, {g, box} = single(cv, 300, 260);
@@ -2492,19 +2836,19 @@ function drawPopulation(cv, c){
 function drawRecovery(cv, c){
   const d = c.vd.recovery, W0 = cv.clientWidth, narrow = W0 < 560, n = d.sets.length;
   const gap = 66, side = n === 1 ? Math.min(250, W0 - 110) : narrow ? Math.min(220, W0 - 110) : Math.min(190, (W0 - 80 - gap*(n - 1))/n);
-  const H = (n > 1 && narrow ? n : 1)*(side + 92) + 6, {g} = plateSetup(cv, H);
+  const H = (n > 1 && narrow ? n : 1)*(side + 92) + 6 + (d.sets[0].title ? 18 : 0), {g} = plateSetup(cv, H);
   const x0 = n === 1 || narrow ? (W0 - side)/2 + 22 : (W0 - (n*side + (n - 1)*gap))/2 + 24;
   d.sets.forEach((s, i) => {
-    const box = narrow || n === 1 ? {x:x0, y:30 + i*(side + 92), w:side, h:side} : {x:x0 + i*(side + gap), y:30, w:side, h:side};
+    const top = d.sets[0].title ? 48 : 30, box = narrow || n === 1 ? {x:x0, y:top + i*(side + 92), w:side, h:side} : {x:x0 + i*(side + gap), y:top, w:side, h:side};
     const all = s.tr.concat(s.rc), rr = niceRange(Math.min(...all), Math.max(...all), 4), sc = linScale(rr.lo, rr.hi, ticksOf(rr), v => fmtTick(v, rr.st));
-    const ax = axes(g, box, sc, sc, {xlabel:`True ${s.kd.ax}`, ylabel:`Recovered ${s.kd.ax}`, ylw:38});
+    const ax = axes(g, box, sc, sc, {xlabel:`True ${s.kd.ax}`, ylabel:`Recovered ${s.kd.ax}`, ylw:38, title:s.title});
     dashed(g, ax.X(rr.lo), ax.Y(rr.lo), ax.X(rr.hi), ax.Y(rr.hi));
     s.tr.forEach((t, k) => mk(g, ax.X(t), ax.Y(s.rc[k]), box.w < 210 ? 2.6 : 3.2, "#5f5f5f", LS.ink));
     statText(g, [`r = ${s.q.r.toFixed(2)}`], box.x + 6, box.y + 4);
   });
 }
 
-const DRAW = {decoding:drawDecoding, scaleinv:drawScaleInv, heatmap:drawHeatmap, population:drawPopulation, recovery:drawRecovery, design:drawDesign, main:drawMain, scatter:drawScatter, bars:drawBars, hrf:drawHRF, voxels:drawVoxels, ecc:drawEcc, afield:drawAfield, tunednorm:drawTunedNorm, pupil:drawPupil, appearance:drawAppearance, rivalry:drawRivalry, psychometric:drawPsychometric, aic:drawAIC};
+const DRAW = {statecourse:drawStatecourse, deltabox:drawDeltabox, agree:drawAgree, toolfit:drawToolfit, stereo:drawStereo, decoding:drawDecoding, scaleinv:drawScaleInv, heatmap:drawHeatmap, population:drawPopulation, recovery:drawRecovery, design:drawDesign, main:drawMain, scatter:drawScatter, bars:drawBars, hrf:drawHRF, voxels:drawVoxels, ecc:drawEcc, afield:drawAfield, tunednorm:drawTunedNorm, pupil:drawPupil, appearance:drawAppearance, rivalry:drawRivalry, psychometric:drawPsychometric, aic:drawAIC};
 function drawFigs(){
   if (!current) return;
   applyStyle(current.ctx.fs);

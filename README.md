@@ -39,6 +39,17 @@ Figure count follows the journal, as in the lab's own papers: 3–4 for Nature N
 
 Every figure type has layout variants modeled on specific papers, and the figure style follows the era: black-and-white boxed axes with filled and open symbols for the grad-school papers, and the lab's blue/red house style with offset axes for the BU papers, sometimes with a third green condition as in Ramirez et al. (2025). Figure 2 varies in the number of regions, an optional second row (per-observer differences, normalized curves or difference bars), and a by-condition layout. New types include decoding accuracy (Ling, Pratte & Tong 2015; Jehee et al. 2012), scale-invariant spatial frequency tuning (Wiecek et al. 2026), threshold-versus-contrast dipper functions (Ling & Carrasco 2006), appearance PSE functions (Carrasco, Ling & Read 2004), a reconstructed attentional field map (Bloem et al. 2025), pupil size versus luminance (Pan et al. 2022), and model-comparison matrices.
 
+### Read from the full texts (2026 papers)
+
+The six 2026 papers are worked in from their full texts, not just their titles:
+
+- **Audiovisual interactions modulate visuocortical gain** (Park & Ling): crossmodal papers use congruent, incongruent and stationary motion (sound, touch, odor or vestibular), the contrast adaptation paradigm with the ring-of-apertures stimulus, eye-position and fixation-task checks, a Δ-from-stationary box-plot figure, and discussion of feedback pathways, inverse effectiveness and the attention account.
+- **Cortex-specific inversion of visual responses during sleep** (Cicero et al.): afternoon-nap EEG-fMRI with full-field flicker through closed eyelids, AASM sleep staging and the breathing-button task, controls for arousals, K-complexes and vascular steal, and a time-course figure of LGN and V1–V3 across sleep stages.
+- **Model-based estimation of the population contrast response function** (Vinke, Ling & Bloem): an event-related and a continuous experiment, the pCRF model fit to the whole BOLD time series, agreement with deconvolution, cross-validated R² and a shuffled-stimulus null, with a deconvolution-vs-pCRF figure.
+- **Spatial frequency tuning follows scale invariance** (Wiecek et al.): pSFT stimuli and fitting, and a figure of pRF size, preferred SF and cycles per receptive field against eccentricity.
+- **The population spatial frequency toolbox** (Ramirez et al.): software papers are written in the Journal of Open Research Software format (Overview, Availability, Reuse potential) for spatial frequency, orientation, numerosity or direction toolboxes, with a model-fit figure and parameter recovery at three SNRs.
+- **On Randolph Blake** (Ling, Brascamp & Tong): retrospectives honor a lab instrument instead of a person (the Naka–Rushton function, the Gabor patch, the 16% adapter, the fixation dot, the stereoscope, Psychtoolbox), with testimonials from lab equipment and a free-fusable stereo figure.
+
 ## Tweak the machine
 
 The **TWEAK THE MACHINE** button opens the machine's housing and shows the publication machine: ten stations, one per representation, piped into the big red button.
