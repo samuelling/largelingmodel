@@ -88,7 +88,12 @@ body{
 .era input:checked + label{background:var(--paper); color:var(--ink)}
 .era input:focus-visible + label{outline:2px solid var(--accent); outline-offset:1px}
 .pills{display:flex; flex-wrap:wrap; gap:8px}
-.nutsbtn svg{width:18px; height:18px; color:var(--screen-ink)}
+.pills{align-items:center}
+.whatbtn.nutsbtn{font:800 1.05rem/1 var(--f-mono); letter-spacing:.08em; padding:11px 18px 11px 12px; gap:10px;
+  background:var(--haz-y); color:var(--haz-k); border:2px solid var(--haz-k); box-shadow:3px 3px 0 var(--haz-k)}
+.whatbtn.nutsbtn:hover{background:color-mix(in srgb, var(--haz-y) 85%, #fff)}
+.whatbtn.nutsbtn:active{transform:translate(2px,2px); box-shadow:1px 1px 0 var(--haz-k)}
+.nutsbtn svg{width:24px; height:24px; color:var(--haz-k)}
 .nutsbtn{position:relative; overflow:hidden; isolation:isolate}
 .nutsbtn::after{content:""; position:absolute; inset:-2px; z-index:-1; pointer-events:none; transform:translateX(-130%);
   background:linear-gradient(105deg, transparent 30%, color-mix(in srgb, #fff 55%, transparent) 48%, color-mix(in srgb, var(--haz-y) 35%, transparent) 52%, transparent 70%);
@@ -100,9 +105,9 @@ body{
 .nutsbtn:not([aria-expanded="true"]){animation:jiggle 2.8s ease-in-out 1s infinite; transform-origin:50% 60%}
 @keyframes jiggle{0%, 72%, 100%{transform:rotate(0)} 75.5%{transform:rotate(-3deg)} 79%{transform:rotate(2.6deg)} 82.5%{transform:rotate(-2deg)} 86%{transform:rotate(1.4deg)} 89.5%{transform:rotate(-.8deg)} 93%{transform:rotate(0)}}
 @media (prefers-reduced-motion: reduce){ .nutsbtn::after, .nutsbtn svg, .nutsbtn{animation:none !important} }
-.nutsbtn[aria-expanded="true"]{background:var(--screen-ink); color:var(--screen)}
+.whatbtn.nutsbtn[aria-expanded="true"]{background:var(--haz-k); color:var(--haz-y); border-color:var(--haz-y)}
 .nutsbtn[aria-expanded="true"] svg{color:var(--haz-y)}
-.nutsbtn[aria-expanded="true"] svg circle{fill:var(--screen-ink)}
+.nutsbtn[aria-expanded="true"] svg circle{fill:var(--haz-k)}
 @property --w{syntax:"<length>"; inherits:true; initial-value:1px}
 .mm{cursor:zoom-in; outline:none; transition:--w .7s cubic-bezier(.2,.8,.2,1)}
 .mm:focus-visible{outline:2px solid var(--accent); outline-offset:4px}
@@ -345,7 +350,7 @@ footer a{color:inherit}
     </div>
     <div class="pills">
       <button class="whatbtn" id="whatBtn" type="button" aria-haspopup="dialog"><span aria-hidden="true">?</span>What's happening?</button>
-      <button class="whatbtn nutsbtn" id="nutsBtn" type="button" aria-expanded="false" aria-controls="works"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5 20.2 7.25v9.5L12 21.5 3.8 16.75v-9.5Z" fill="currentColor"/><circle cx="12" cy="12" r="3.6" fill="var(--screen)"/></svg>Nuts and bolts</button>
+      <button class="whatbtn nutsbtn" id="nutsBtn" type="button" aria-expanded="false" aria-controls="works"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5 20.2 7.25v9.5L12 21.5 3.8 16.75v-9.5Z" fill="currentColor"/><circle cx="12" cy="12" r="3.6" fill="var(--haz-y)"/></svg>TWEAK THE MACHINE</button>
     </div>
     <dialog class="what" id="what" aria-labelledby="whatTitle">
       <h2 id="whatTitle" class="sr-only">What's happening?</h2>
@@ -807,7 +812,7 @@ function generate(seed, eraSel){
   return p;
 }
 
-/* ---------- Nuts and bolts: representation overrides ---------- */
+/* ---------- Tweak the machine: representation overrides ---------- */
 const OVR = {tpl:null, mod:null, feature:null, area:null, mech:null, effect:null, method:null, journal:null, n:null, size:1, noise:1};
 const EFFECT_LABEL = {contrastGain:"Contrast gain", responseGain:"Response gain", additive:"Additive offset", invert:"Inversion", null:"No effect", sharpen:"Tuning sharpens", broaden:"Tuning broadens", shift:"Preference shifts", gainTuning:"Tuning gain"};
 const allMethods = () => [...METHODS.g, ...METHODS.p, ...METHODS.i];
@@ -2588,7 +2593,7 @@ function fresh(){
 }
 $("go").addEventListener("click", fresh);
 
-/* ---------- Nuts and bolts: the publication machine ---------- */
+/* ---------- Tweak the machine: the publication machine ---------- */
 function gearSVG(){
   const n = 9, R = 11, r = 8.2, pts = [];
   for (let i = 0; i < n*2; i++){ const a0 = (i/(n*2))*Math.PI*2, rad = i % 2 ? r : R; pts.push([12+rad*Math.cos(a0-0.12), 12+rad*Math.sin(a0-0.12)], [12+rad*Math.cos(a0+0.12), 12+rad*Math.sin(a0+0.12)]); }

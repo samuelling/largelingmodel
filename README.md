@@ -39,9 +39,9 @@ Figure count follows the journal, as in the lab's own papers: 3–4 for Nature N
 
 Every figure type has layout variants modeled on specific papers, and the figure style follows the era: black-and-white boxed axes with filled and open symbols for the grad-school papers, and the lab's blue/red house style with offset axes for the BU papers, sometimes with a third green condition as in Ramirez et al. (2025). Figure 2 varies in the number of regions, an optional second row (per-observer differences, normalized curves or difference bars), and a by-condition layout. New types include decoding accuracy (Ling, Pratte & Tong 2015; Jehee et al. 2012), scale-invariant spatial frequency tuning (Wiecek et al. 2026), threshold-versus-contrast dipper functions (Ling & Carrasco 2006), appearance PSE functions (Carrasco, Ling & Read 2004), a reconstructed attentional field map (Bloem et al. 2025), pupil size versus luminance (Pan et al. 2022), and model-comparison matrices.
 
-## Nuts and bolts
+## Tweak the machine
 
-The **Nuts and bolts** button opens the machine's housing and shows the publication machine: ten stations, one per representation, piped into the big red button.
+The **TWEAK THE MACHINE** button opens the machine's housing and shows the publication machine: ten stations, one per representation, piped into the big red button.
 
 - Corpus hopper (the real source paper)
 - Title press (template grammar, with its slots)
